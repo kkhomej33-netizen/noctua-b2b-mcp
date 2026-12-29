@@ -1,0 +1,77 @@
+[
+  {
+    "id": "us-shopify-woocommerce-klaviyo-emails",
+    "title": "US Shopify & WooCommerce Leads (Klaviyo + Verified Emails)",
+    "mcpTool": "discover_ecommerce_store_leads",
+    "actor": "kkhome/store-tech-leads",
+    "taskId": "yxkgu8aDOlY6gXaKd",
+    "taskUrl": "https://apify.com/kkhome/store-tech-leads/examples/us-shopify-woocommerce-klaviyo-emails",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/yxkgu8aDOlY6gXaKd/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 2.0,
+    "recommendedPayload": {
+      "domains": [],
+      "searchQuery": "coffee",
+      "platformFilter": "any",
+      "countryFilter": "US",
+      "requiredTech": "Klaviyo",
+      "onlyWithEmail": true,
+      "maxResults": 25
+    }
+  },
+  {
+    "id": "fortune-500-workday-ai-engineering-jobs",
+    "title": "Fortune 500 Workday AI & Engineering Jobs",
+    "mcpTool": "search_workday_jobs",
+    "actor": "kkhome/workday-jobs-scraper",
+    "taskId": "250LYC2dPGH4HBhzM",
+    "taskUrl": "https://apify.com/kkhome/workday-jobs-scraper/examples/fortune-500-workday-ai-engineering-jobs",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/250LYC2dPGH4HBhzM/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 1.0,
+    "recommendedPayload": {
+      "companies": ["NVIDIA", "salesforce.com", "Adobe"],
+      "searchQuery": "Machine Learning",
+      "postedWithinDays": 14,
+      "includeFullDescription": true,
+      "maxResultsPerCompany": 15,
+      "maxResults": 30
+    }
+  },
+  {
+    "id": "shopify-app-churn-leads-with-emails",
+    "title": "Shopify App Churn Leads With Verified Merchant Emails",
+    "mcpTool": "extract_app_reviews_and_churn_leads",
+    "actor": "kkhome/shopify-chrome-app-reviews",
+    "taskId": "lcfsQTh9dUzu2XxcJ",
+    "taskUrl": "https://apify.com/kkhome/shopify-chrome-app-reviews/examples/shopify-app-churn-leads-with-emails",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/lcfsQTh9dUzu2XxcJ/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 1.0,
+    "recommendedPayload": {
+      "targets": ["https://apps.shopify.com/klaviyo-email-marketing"],
+      "platformFilter": "shopify",
+      "outputMode": "reviews_and_leads",
+      "minRating": 1,
+      "maxRating": 2,
+      "onlyChurnSignals": true,
+      "enrichMerchantLeads": true,
+      "onlyWithMerchantEmail": true,
+      "maxResults": 25
+    }
+  },
+  {
+    "id": "ai-engineering-hiring-signals-multi-ats",
+    "title": "AI & Engineering Hiring Signals Across 7 ATS Platforms",
+    "mcpTool": "search_ats_jobs",
+    "actor": "kkhome/unified-ats-jobs",
+    "taskId": "sSygyUqBdXLqwc9sr",
+    "taskUrl": "https://apify.com/kkhome/unified-ats-jobs/examples/ai-engineering-hiring-signals-multi-ats",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/sSygyUqBdXLqwc9sr/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 1.5,
+    "recommendedPayload": {
+      "targets": ["airtable.com", "mistral.ai", "https://jobs.ashbyhq.com/openai"],
+      "searchQuery": "Engineer",
+      "postedWithinDays": 14,
+      "includeDescription": true,
+      "maxResults": 25
+    }
+  }
+]

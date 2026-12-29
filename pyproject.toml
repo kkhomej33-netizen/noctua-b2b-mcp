@@ -1,22 +1,43 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "noctua-b2b-mcp"
-version = "1.0.0"
-description = "Official MCP server for Noctua Data B2B GTM, Ecommerce Store Leads, and ATS Hiring Signal APIs"
+version = "2.0.0"
+description = "Official MCP server for Noctua Data B2B GTM, Shopify/WooCommerce Store Leads, App Churn Leads, Workday Jobs, and Multi-ATS Hiring Signal APIs"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.10"
 authors = [
   { name = "Noctua Data" }
 ]
-keywords = ["mcp", "mcp-server", "b2b-leads", "shopify", "woocommerce", "ats", "apify", "clay"]
+keywords = [
+  "mcp",
+  "mcp-server",
+  "b2b-leads",
+  "shopify",
+  "woocommerce",
+  "workday",
+  "ats",
+  "app-reviews",
+  "apify",
+  "clay",
+]
+# 零外部运行时依赖，确保容器与本地 stdio 瞬启且无依赖风险
 dependencies = []
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+]
 
 [project.scripts]
 noctua-b2b-mcp = "server:main"
 
 [tool.setuptools]
 py-modules = ["server"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
