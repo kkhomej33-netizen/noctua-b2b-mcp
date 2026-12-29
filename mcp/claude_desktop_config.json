@@ -6,7 +6,7 @@
         "-y",
         "@apify/actors-mcp-server",
         "--actors",
-        "kkhome/unified-ats-jobs,kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/workday-jobs-scraper"
+        "kkhome/unified-ats-jobs,kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads"
       ],
       "env": {
         "APIFY_TOKEN": "YOUR_APIFY_API_TOKEN"

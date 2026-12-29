@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "noctua-b2b-mcp"
-version = "2.0.0"
-description = "Official MCP server for Noctua Data B2B GTM, Shopify/WooCommerce Store Leads, App Churn Leads, Workday Jobs, and Multi-ATS Hiring Signal APIs"
+version = "2.1.0"
+description = "Official zero-dependency MCP server for Noctua Data B2B GTM: 68K+ Shopify/WooCommerce Store Leads, SEC EDGAR Form D & XBRL Filings, 6.4K+ Y Combinator Startups, App Churn Leads, Workday Jobs, and Multi-ATS Hiring Signal APIs"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -22,6 +22,10 @@ keywords = [
   "workday",
   "ats",
   "app-reviews",
+  "sec-edgar",
+  "form-d",
+  "y-combinator",
+  "startup-leads",
   "apify",
   "clay",
 ]

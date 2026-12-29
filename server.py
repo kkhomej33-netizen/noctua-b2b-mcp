@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Noctua Data 官方轻量 MCP Server 网关 (v2.0.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
-桥接 NOCTUA 四大 Apify 云端 B2B 数据引擎与 4 个公开预配置 Public Task 模板。
+"""Noctua Data 官方轻量 MCP Server 网关 (v2.1.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
+桥接 NOCTUA 六大 Apify 云端 B2B 数据引擎与 14 个公开预配置 Public Task 模板。
 """
 
 from __future__ import annotations
@@ -15,22 +15,33 @@ import urllib.request
 from typing import Any
 
 SERVER_NAME = "noctua-b2b-mcp"
-SERVER_VERSION = "2.0.0"
+SERVER_VERSION = "2.1.0"
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07")
 
-# MCP 工具名称到 Apify 云端 Actor Slug 的映射表
+# 免费开源生态与实时基准站点链接
+ECOSYSTEM_LINKS: dict[str, str] = {
+    "apifyProfile": "https://apify.com/kkhome",
+    "mcpRepository": "https://github.com/kkhomej33-netizen/noctua-b2b-mcp",
+    "openDataIndex": "https://kkhomej33-netizen.github.io/noctua-open-index/",
+    "openSourceCli": "https://github.com/kkhomej33-netizen/noctua-ecom-cli",
+    "automationBlueprints": "https://github.com/kkhomej33-netizen/noctua-automation-blueprints",
+}
+
+# MCP 工具名称到 Apify 云端六舰 Actor Slug 的映射表
 ACTOR_ENDPOINTS: dict[str, str] = {
     "search_ats_jobs": "kkhome~unified-ats-jobs",
     "discover_ecommerce_store_leads": "kkhome~store-tech-leads",
     "extract_app_reviews_and_churn_leads": "kkhome~shopify-chrome-app-reviews",
     "search_workday_jobs": "kkhome~workday-jobs-scraper",
+    "search_sec_edgar_funding": "kkhome~sec-edgar-funding-leads",
+    "search_yc_startups": "kkhome~yc-startup-founder-leads",
 }
 
-# 4 个已上线公开预配置 Apify Public Task 模板元数据（与 Apify Store 落地页一致）
+# 14 个已正式上线公开预配置 Apify Public Task 模板元数据（前 4 舰 10 个 + 第 5/6 舰 4 个，全部与线上一致）
 PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
     {
         "id": "us-shopify-woocommerce-klaviyo-emails",
-        "title": "US Shopify & WooCommerce Leads (Klaviyo + Verified Emails)",
+        "title": "US Shopify & WooCommerce Stores Using Klaviyo (Verified Emails)",
         "mcpTool": "discover_ecommerce_store_leads",
         "actor": "kkhome/store-tech-leads",
         "taskId": "yxkgu8aDOlY6gXaKd",
@@ -39,18 +50,79 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/yxkgu8aDOlY6gXaKd/run-sync-get-dataset-items",
         "pricingUsdPer1K": 2.00,
         "recommendedPayload": {
-            "domains": [],
-            "searchQuery": "coffee",
-            "platformFilter": "any",
             "countryFilter": "US",
             "requiredTech": "Klaviyo",
+            "onlyShopifyPlus": False,
             "onlyWithEmail": True,
+            "liveWebDiscovery": True,
+            "skipPreviousStores": False,
             "maxResults": 25,
         },
     },
     {
+        "id": "woocommerce-store-leads-verified-emails",
+        "title": "WooCommerce Store Leads With Verified Emails & Tech Stack",
+        "mcpTool": "discover_ecommerce_store_leads",
+        "actor": "kkhome/store-tech-leads",
+        "taskId": "wJvPMNDc8Ncijaaea",
+        "storeUrl": "https://apify.com/kkhome/store-tech-leads",
+        "taskUrl": "https://apify.com/kkhome/store-tech-leads/examples/woocommerce-store-leads-verified-emails",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/wJvPMNDc8Ncijaaea/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 2.00,
+        "recommendedPayload": {
+            "platformFilter": "woocommerce",
+            "onlyShopifyPlus": False,
+            "onlyWithEmail": True,
+            "liveWebDiscovery": True,
+            "skipPreviousStores": False,
+            "maxResults": 50,
+        },
+    },
+    {
+        "id": "shopify-plus-missing-tiktok-pixel-leads",
+        "title": "US Shopify Plus Stores Missing TikTok Pixel (Ad Agency Leads)",
+        "mcpTool": "discover_ecommerce_store_leads",
+        "actor": "kkhome/store-tech-leads",
+        "taskId": "CpUByk7LXEMkkZKy6",
+        "storeUrl": "https://apify.com/kkhome/store-tech-leads",
+        "taskUrl": "https://apify.com/kkhome/store-tech-leads/examples/shopify-plus-missing-tiktok-pixel-leads",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/CpUByk7LXEMkkZKy6/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 2.00,
+        "recommendedPayload": {
+            "platformFilter": "shopify",
+            "countryFilter": "US",
+            "missingTech": "TikTok Pixel",
+            "onlyShopifyPlus": True,
+            "onlyWithEmail": True,
+            "liveWebDiscovery": True,
+            "skipPreviousStores": False,
+            "maxResults": 50,
+        },
+    },
+    {
+        "id": "shopify-high-spend-gorgias-recharge-leads",
+        "title": "High-Spend Shopify Stores Using Gorgias ($150+/mo SaaS Tier)",
+        "mcpTool": "discover_ecommerce_store_leads",
+        "actor": "kkhome/store-tech-leads",
+        "taskId": "WgYmzShX64H9SRVUw",
+        "storeUrl": "https://apify.com/kkhome/store-tech-leads",
+        "taskUrl": "https://apify.com/kkhome/store-tech-leads/examples/shopify-high-spend-gorgias-recharge-leads",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/WgYmzShX64H9SRVUw/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 2.00,
+        "recommendedPayload": {
+            "platformFilter": "shopify",
+            "requiredTech": "Gorgias",
+            "minTechSpendUsd": 150,
+            "onlyShopifyPlus": False,
+            "onlyWithEmail": True,
+            "liveWebDiscovery": True,
+            "skipPreviousStores": False,
+            "maxResults": 50,
+        },
+    },
+    {
         "id": "fortune-500-workday-ai-engineering-jobs",
-        "title": "Fortune 500 Workday AI & Engineering Jobs",
+        "title": "Workday AI & Engineering Jobs: NVIDIA, Salesforce, Adobe",
         "mcpTool": "search_workday_jobs",
         "actor": "kkhome/workday-jobs-scraper",
         "taskId": "250LYC2dPGH4HBhzM",
@@ -59,17 +131,39 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/250LYC2dPGH4HBhzM/run-sync-get-dataset-items",
         "pricingUsdPer1K": 1.00,
         "recommendedPayload": {
-            "companies": ["NVIDIA", "salesforce.com", "Adobe"],
-            "searchQuery": "Machine Learning",
-            "postedWithinDays": 14,
+            "companies": ["NVIDIA", "Salesforce", "Adobe"],
+            "searchQuery": "Engineer",
+            "remoteOnly": False,
             "includeFullDescription": True,
+            "skipPreviousJobs": False,
+            "maxResultsPerCompany": 10,
+            "maxResults": 25,
+        },
+    },
+    {
+        "id": "us-workday-jobs-150k-salary-filter",
+        "title": "US Workday Jobs Paying $150K+ With Full JDs & Tech Signals",
+        "mcpTool": "search_workday_jobs",
+        "actor": "kkhome/workday-jobs-scraper",
+        "taskId": "oHeedyzHB5gmFWMhK",
+        "storeUrl": "https://apify.com/kkhome/workday-jobs-scraper",
+        "taskUrl": "https://apify.com/kkhome/workday-jobs-scraper/examples/us-workday-jobs-150k-salary-filter",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/oHeedyzHB5gmFWMhK/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.00,
+        "recommendedPayload": {
+            "companies": ["NVIDIA", "Salesforce", "Adobe", "Workday", "Capital One"],
+            "locationQuery": "United States",
+            "minSalary": 150000,
+            "remoteOnly": False,
+            "includeFullDescription": True,
+            "skipPreviousJobs": False,
             "maxResultsPerCompany": 15,
-            "maxResults": 30,
+            "maxResults": 50,
         },
     },
     {
         "id": "shopify-app-churn-leads-with-emails",
-        "title": "Shopify App Churn Leads With Verified Merchant Emails",
+        "title": "Klaviyo & Gorgias 1-3 Star Churn Leads & Shopify Store Emails",
         "mcpTool": "extract_app_reviews_and_churn_leads",
         "actor": "kkhome/shopify-chrome-app-reviews",
         "taskId": "lcfsQTh9dUzu2XxcJ",
@@ -78,20 +172,50 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/lcfsQTh9dUzu2XxcJ/run-sync-get-dataset-items",
         "pricingUsdPer1K": 1.00,
         "recommendedPayload": {
-            "targets": ["https://apps.shopify.com/klaviyo-email-marketing"],
+            "targets": [
+                "https://apps.shopify.com/klaviyo-email-marketing",
+                "https://apps.shopify.com/helpdesk",
+            ],
             "platformFilter": "shopify",
-            "outputMode": "reviews_and_leads",
             "minRating": 1,
-            "maxRating": 2,
-            "onlyChurnSignals": True,
+            "maxRating": 3,
+            "onlyBuiltForShopify": False,
+            "onlyChurnSignals": False,
             "enrichMerchantLeads": True,
-            "onlyWithMerchantEmail": True,
+            "onlyWithMerchantEmail": False,
+            "skipPreviousReviews": False,
+            "maxReviewsPerApp": 15,
             "maxResults": 25,
         },
     },
     {
+        "id": "shopify-app-store-category-benchmark",
+        "title": "Shopify App Store Category Benchmark & Built for Shopify Audit",
+        "mcpTool": "extract_app_reviews_and_churn_leads",
+        "actor": "kkhome/shopify-chrome-app-reviews",
+        "taskId": "fhCl4KzD8v3z8lKDb",
+        "storeUrl": "https://apify.com/kkhome/shopify-chrome-app-reviews",
+        "taskUrl": "https://apify.com/kkhome/shopify-chrome-app-reviews/examples/shopify-app-store-category-benchmark",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/fhCl4KzD8v3z8lKDb/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.00,
+        "recommendedPayload": {
+            "targets": [
+                "https://apps.shopify.com/categories/marketing-and-conversion-email-marketing/all"
+            ],
+            "platformFilter": "shopify",
+            "outputMode": "app_profiles_only",
+            "onlyBuiltForShopify": False,
+            "onlyChurnSignals": False,
+            "enrichMerchantLeads": True,
+            "onlyWithMerchantEmail": False,
+            "skipPreviousReviews": False,
+            "maxApps": 30,
+            "maxResults": 30,
+        },
+    },
+    {
         "id": "ai-engineering-hiring-signals-multi-ats",
-        "title": "AI & Engineering Hiring Signals Across 7 ATS Platforms",
+        "title": "AI & Engineering Hiring Signals: Workday, Ashby & Greenhouse",
         "mcpTool": "search_ats_jobs",
         "actor": "kkhome/unified-ats-jobs",
         "taskId": "sSygyUqBdXLqwc9sr",
@@ -100,26 +224,139 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/sSygyUqBdXLqwc9sr/run-sync-get-dataset-items",
         "pricingUsdPer1K": 1.50,
         "recommendedPayload": {
-            "targets": ["airtable.com", "mistral.ai", "https://jobs.ashbyhq.com/openai"],
+            "targets": [
+                "airtable.com",
+                "mistral.ai",
+                "https://jobs.ashbyhq.com/openai",
+                "https://nvidia.wd5.myworkdayjobs.com/NVIDIAExternalCareerSite",
+            ],
             "searchQuery": "Engineer",
-            "postedWithinDays": 14,
+            "searchInDescription": False,
+            "remoteOnly": False,
             "includeDescription": True,
+            "maxResultsPerCompany": 10,
             "maxResults": 25,
+        },
+    },
+    {
+        "id": "greenhouse-jobs-batch-api-tech-signals",
+        "title": "Greenhouse Jobs Batch API: Live Roles, Salaries & Tech",
+        "mcpTool": "search_ats_jobs",
+        "actor": "kkhome/unified-ats-jobs",
+        "taskId": "kDsUzut8zpTpCwg8E",
+        "storeUrl": "https://apify.com/kkhome/unified-ats-jobs",
+        "taskUrl": "https://apify.com/kkhome/unified-ats-jobs/examples/greenhouse-jobs-batch-api-tech-signals",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/kDsUzut8zpTpCwg8E/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.50,
+        "recommendedPayload": {
+            "targets": [
+                "stripe.com",
+                "airbnb.com",
+                "figma.com",
+                "databricks.com",
+                "coinbase.com",
+            ],
+            "searchQuery": "Engineer",
+            "searchInDescription": False,
+            "postedWithinDays": 0,
+            "remoteOnly": False,
+            "includeDescription": True,
+            "maxResultsPerCompany": 15,
+            "maxResults": 50,
+        },
+    },
+    {
+        "id": "newly-funded-us-startups-form-d-1m-50m",
+        "title": "Newly Funded US Startups ($1M-$50M SEC Form D + Emails)",
+        "mcpTool": "search_sec_edgar_funding",
+        "actor": "kkhome/sec-edgar-funding-leads",
+        "taskId": "8kvfgzYhll3hq45fk",
+        "storeUrl": "https://apify.com/kkhome/sec-edgar-funding-leads",
+        "taskUrl": "https://apify.com/kkhome/sec-edgar-funding-leads/examples/newly-funded-us-startups-form-d-1m-50m",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/8kvfgzYhll3hq45fk/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.50,
+        "recommendedPayload": {
+            "mode": "form_d_leads",
+            "minOfferingAmount": 1000000,
+            "maxOfferingAmount": 50000000,
+            "excludePooledFunds": True,
+            "enrichCompanyWebsite": True,
+            "maxResults": 50,
+        },
+    },
+    {
+        "id": "sp500-sec-10k-10q-xbrl-financials",
+        "title": "NVIDIA, Apple & Microsoft 10-K/10-Q Filings & XBRL Metrics",
+        "mcpTool": "search_sec_edgar_funding",
+        "actor": "kkhome/sec-edgar-funding-leads",
+        "taskId": "wA35NC9DNszANfB0R",
+        "storeUrl": "https://apify.com/kkhome/sec-edgar-funding-leads",
+        "taskUrl": "https://apify.com/kkhome/sec-edgar-funding-leads/examples/sp500-sec-10k-10q-xbrl-financials",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/wA35NC9DNszANfB0R/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.50,
+        "recommendedPayload": {
+            "mode": "company_filings",
+            "companies": ["NVDA", "AAPL", "MSFT"],
+            "filingTypes": ["10-K", "10-Q", "8-K", "S-1"],
+            "maxResults": 50,
+        },
+    },
+    {
+        "id": "yc-latest-batches-hiring-startups-emails",
+        "title": "Latest YC Batch Startups Actively Hiring (Emails & ATS)",
+        "mcpTool": "search_yc_startups",
+        "actor": "kkhome/yc-startup-founder-leads",
+        "taskId": "CMIO9N4LDO5y97JWn",
+        "storeUrl": "https://apify.com/kkhome/yc-startup-founder-leads",
+        "taskUrl": "https://apify.com/kkhome/yc-startup-founder-leads/examples/yc-latest-batches-hiring-startups-emails",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/CMIO9N4LDO5y97JWn/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 2.00,
+        "recommendedPayload": {
+            "batches": ["F26", "S26", "W26"],
+            "onlyHiring": True,
+            "minTeamSize": 5,
+            "enrichWebsiteAndContacts": True,
+            "maxResults": 50,
+        },
+    },
+    {
+        "id": "us-yc-ai-startups-verified-emails-tech",
+        "title": "US Y Combinator AI Startups With Verified Emails & Tech",
+        "mcpTool": "search_yc_startups",
+        "actor": "kkhome/yc-startup-founder-leads",
+        "taskId": "qsdg44hytsyiAQbHu",
+        "storeUrl": "https://apify.com/kkhome/yc-startup-founder-leads",
+        "taskUrl": "https://apify.com/kkhome/yc-startup-founder-leads/examples/us-yc-ai-startups-verified-emails-tech",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/qsdg44hytsyiAQbHu/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 2.00,
+        "recommendedPayload": {
+            "searchQuery": "AI",
+            "regions": ["United States"],
+            "onlyHiring": False,
+            "onlyTopCompanies": False,
+            "enrichWebsiteAndContacts": True,
+            "skipPreviousCompanies": False,
+            "maxResults": 50,
         },
     },
 ]
 
-_TOOL_TO_TASK: dict[str, dict[str, Any]] = {item["mcpTool"]: item for item in PUBLIC_TASKS_SPEC}
+# 按 MCP 工具映射首个旗舰 Public Task，同时按任务 ID 建立索引以便精准引用
+_TOOL_TO_TASK: dict[str, dict[str, Any]] = {}
+_TASK_BY_ID: dict[str, dict[str, Any]] = {}
+for _task_item in PUBLIC_TASKS_SPEC:
+    _TOOL_TO_TASK.setdefault(_task_item["mcpTool"], _task_item)
+    _TASK_BY_ID[_task_item["id"]] = _task_item
 
-# 暴露给 MCP 客户端与自省扫描器的四大工具及完整安全注解
+# 暴露给 MCP 客户端与自省扫描器的六大工具及完整安全注解
 TOOLS_SPEC: list[dict[str, Any]] = [
     {
         "name": "search_ats_jobs",
         "description": (
-            "Query 780,000+ live verified job postings across 4,066+ employers on 7 ATS platforms "
+            "Query 780,000+ live verified job postings across 4,060+ employers on 7 ATS platforms "
             "(Workday, Greenhouse, Ashby, Lever, SmartRecruiters, Recruitee, Workable) or resolve "
-            "bare company domains (e.g. 'airtable.com', 'mistral.ai') into active roles, normalized "
-            "salaries, and 90+ B2B technographic buying signals ($1.50/1K)."
+            "bare company domains (e.g. 'stripe.com', 'mistral.ai') into active roles, normalized "
+            "salaries, and 95+ B2B technographic buying signals ($1.50/1K)."
         ),
         "annotations": {
             "title": "Search Live ATS Jobs & B2B Tech Signals",
@@ -134,7 +371,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "targets": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Optional list of bare company domains (e.g. 'mistral.ai'), career URLs, or ATS board URLs. Leave empty to search across the built-in 4,066-company index.",
+                    "description": "Optional list of bare company domains (e.g. 'mistral.ai'), career URLs, or ATS board URLs. Leave empty to search across the built-in 4,060+ company index.",
                 },
                 "searchQuery": {
                     "type": "string",
@@ -176,7 +413,9 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 },
                 "maxResults": {
                     "type": "integer",
-                    "description": "Maximum number of job records to return (1-500).",
+                    "description": "Maximum number of job records to return (1-50000).",
+                    "minimum": 1,
+                    "maximum": 50000,
                     "default": 20,
                 },
             },
@@ -185,14 +424,14 @@ TOOLS_SPEC: list[dict[str, Any]] = [
     {
         "name": "discover_ecommerce_store_leads",
         "description": (
-            "Discover verified B2B ecommerce leads across 16,345+ indexed storefronts "
-            "(10,148 Shopify + 6,197 custom-domain WooCommerce) plus live web niche search, "
+            "Discover verified B2B ecommerce leads across 68,100+ active indexed storefronts "
+            "(53,259 Shopify + 14,854 custom-domain WooCommerce) plus live web niche search, "
             "or enrich a list of domains with contact emails (incl. Cloudflare decryption), phones, "
-            "postal addresses, 65+ installed apps, Shopify OS 2.0 Web Pixels, Shopify Plus status, "
+            "postal addresses, 85+ installed SaaS apps, Shopify OS 2.0 Web Pixels, Shopify Plus status, "
             "and estimated monthly SaaS tech spend ($2.00/1K)."
         ),
         "annotations": {
-            "title": "Discover & Enrich Shopify / WooCommerce Store Leads",
+            "title": "Discover & Enrich 68,100+ Shopify / WooCommerce Store Leads",
             "readOnlyHint": True,
             "destructiveHint": False,
             "idempotentHint": True,
@@ -204,7 +443,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 "domains": {
                     "type": "array",
                     "items": {"type": "string"},
-                    "description": "Optional list of store domains to enrich directly. Leave empty to discover stores by niche/tech criteria.",
+                    "description": "Optional list of store domains to enrich directly. Leave empty to discover stores across 68,100+ active storefronts by niche/tech criteria.",
                 },
                 "searchQuery": {
                     "type": "string",
@@ -218,19 +457,29 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 },
                 "countryFilter": {
                     "type": "string",
-                    "description": "Two-letter ISO country code (e.g. 'US', 'GB', 'AU', 'CA', 'DE').",
+                    "description": "Two-letter ISO country code (e.g. 'US', 'GB', 'AU', 'CA', 'DE') or currency code.",
                 },
                 "requiredTech": {
                     "type": "string",
-                    "description": "App or pixel that must be installed (e.g. 'Klaviyo', 'Meta Pixel').",
+                    "description": "Comma-separated apps or pixels that must be installed (e.g. 'Klaviyo, Meta Pixel', 'Gorgias').",
                 },
                 "missingTech": {
                     "type": "string",
-                    "description": "App or pixel that must NOT be installed (ideal for agency pitch lists, e.g. 'TikTok Pixel').",
+                    "description": "Apps or pixels that must NOT be installed (ideal for agency pitch lists, e.g. 'TikTok Pixel').",
                 },
                 "requiredSocial": {
                     "type": "string",
-                    "enum": ["none", "any", "instagram", "tiktok", "facebook", "youtube", "linkedin", "pinterest", "twitter"],
+                    "enum": [
+                        "none",
+                        "any",
+                        "instagram",
+                        "tiktok",
+                        "facebook",
+                        "youtube",
+                        "linkedin",
+                        "pinterest",
+                        "twitter",
+                    ],
                     "description": "Optional required active social media profile.",
                     "default": "none",
                 },
@@ -241,12 +490,18 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 },
                 "minTechSpendUsd": {
                     "type": "integer",
-                    "description": "Minimum estimated monthly software spend in USD (e.g. 100).",
+                    "description": "Minimum estimated monthly software spend in USD based on 85+ detected paid apps (e.g. 100).",
+                    "minimum": 0,
                     "default": 0,
                 },
                 "onlyWithEmail": {
                     "type": "boolean",
                     "description": "Return only stores with at least one verified contact email.",
+                    "default": True,
+                },
+                "liveWebDiscovery": {
+                    "type": "boolean",
+                    "description": "Automatically discover fresh niche stores from the live web whenever the built-in 68,100+ index has fewer matches than maxResults.",
                     "default": True,
                 },
                 "skipPreviousStores": {
@@ -266,7 +521,9 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 },
                 "maxResults": {
                     "type": "integer",
-                    "description": "Maximum number of store leads to return (1-200).",
+                    "description": "Maximum number of store leads to return (1-10000).",
+                    "minimum": 1,
+                    "maximum": 10000,
                     "default": 15,
                 },
             },
@@ -382,9 +639,25 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                     "description": "Campaign deduplication bucket name.",
                     "default": "default",
                 },
+                "maxApps": {
+                    "type": "integer",
+                    "description": "Maximum number of apps or extensions to scan (1-100).",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 5,
+                },
+                "maxReviewsPerApp": {
+                    "type": "integer",
+                    "description": "Maximum matching reviews to collect per app/extension (1-1000).",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 30,
+                },
                 "maxResults": {
                     "type": "integer",
-                    "description": "Maximum items to return (1-200).",
+                    "description": "Maximum items to return (1-10000).",
+                    "minimum": 1,
+                    "maximum": 10000,
                     "default": 20,
                 },
             },
@@ -394,10 +667,10 @@ TOOLS_SPEC: list[dict[str, Any]] = [
         "name": "search_workday_jobs",
         "description": (
             "Scrape live Workday career portals (myworkdayjobs.com) via pure Workday CXS JSON APIs "
-            "by company name (e.g. 'NVIDIA', 'Salesforce', 'Adobe', 'PwC'), bare domain ('nvidia.com'), "
-            "or direct Workday URL — OR leave companies empty to search across 1,534+ pre-verified "
-            "Fortune 500 & tech Workday portals (560,000+ active jobs) with normalized salaries, "
-            "60+ B2B tech stack signals, and cross-run deduplication ($1.00/1K)."
+            "by company name (e.g. 'NVIDIA', 'Salesforce', 'Adobe', 'RTX', 'Walmart'), bare domain ('nvidia.com'), "
+            "or direct Workday URL — OR leave companies empty to search across 1,514+ pre-verified "
+            "Fortune 500 & tech Workday portals (550,000+ active jobs) with normalized Pay Transparency salaries, "
+            "95+ B2B tech stack signals, and cross-run deduplication ($1.00/1K)."
         ),
         "annotations": {
             "title": "Search Workday Enterprise Jobs, Salaries & Tech Signals",
@@ -413,9 +686,9 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                     "type": "array",
                     "items": {"type": "string"},
                     "description": (
-                        "Optional list of company names ('NVIDIA', 'Adobe', 'PwC'), bare domains "
+                        "Optional list of company names or aliases ('NVIDIA', 'Adobe', 'RTX', 'Walmart'), bare domains "
                         "('salesforce.com'), or full myworkdayjobs.com URLs. Leave empty to search across "
-                        "all 1,534+ pre-verified Fortune 500 Workday portals."
+                        "all 1,514+ pre-verified Fortune 500 Workday portals."
                     ),
                 },
                 "searchQuery": {
@@ -438,12 +711,12 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 },
                 "minSalary": {
                     "type": "integer",
-                    "description": "Minimum annualized salary threshold (e.g. 120000). Hourly bands are annualized automatically.",
+                    "description": "Minimum annualized salary threshold in USD equivalent (e.g. 150000). Multi-currency & hourly bands are annualized automatically.",
                     "default": 0,
                 },
                 "includeFullDescription": {
                     "type": "boolean",
-                    "description": "Fetch full plain-text job description, normalized salaries, and 60+ B2B tech signals.",
+                    "description": "Fetch full plain-text job description, normalized salaries, and 95+ B2B tech signals.",
                     "default": True,
                 },
                 "skipPreviousJobs": {
@@ -463,7 +736,246 @@ TOOLS_SPEC: list[dict[str, Any]] = [
                 },
                 "maxResults": {
                     "type": "integer",
-                    "description": "Hard cap on total Workday jobs returned (1-500).",
+                    "description": "Hard cap on total Workday jobs returned (1-10000).",
+                    "minimum": 1,
+                    "maximum": 10000,
+                    "default": 25,
+                },
+            },
+        },
+    },
+    {
+        "name": "search_sec_edgar_funding",
+        "description": (
+            "Dual-mode official SEC EDGAR intelligence engine (256 MB pure HTTP, zero API keys): "
+            "(1) 'form_d_leads' (default) extracts newly funded US startups directly from live SEC Form D XML filings "
+            "with offering amounts, amount sold, executives, 506(b)/506(c) exemptions, operating-startup filter, "
+            "and optional polite website/email enrichment; "
+            "(2) 'company_filings' fetches 10-K, 10-Q, 8-K, and S-1 filings plus normalized XBRL financial summaries "
+            "(Revenue, Net Income, Cash) by ticker, CIK, or company name ($1.50/1K)."
+        ),
+        "annotations": {
+            "title": "Search SEC EDGAR Form D Funding Leads & Public Filings",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "mode": {
+                    "type": "string",
+                    "enum": ["form_d_leads", "company_filings"],
+                    "description": "Choose 'form_d_leads' to discover newly funded private companies from SEC Form D XML filings, or 'company_filings' to extract 10-K / 10-Q / 8-K / S-1 filings and XBRL financial metrics for public companies.",
+                    "default": "form_d_leads",
+                },
+                "searchQuery": {
+                    "type": "string",
+                    "description": "[Form D] Optional full-text query sent to SEC EDGAR EFTS (e.g. 'AI', 'Software', 'Biotech', 'Robotics', 'Healthcare'). Leave empty to pull all newest Form D filings in the selected date window.",
+                    "default": "",
+                },
+                "daysBack": {
+                    "type": "integer",
+                    "description": "Number of UTC days to look back from today. Leave at 0 for smart mode default (automatically 14 days for Form D funding leads, and all recent filings for Company Filings mode).",
+                    "minimum": 0,
+                    "maximum": 365,
+                    "default": 0,
+                },
+                "includeAmendments": {
+                    "type": "boolean",
+                    "description": "[Form D] When disabled (default), extracts only brand-new initial Form D notices. Enable to also include Form D/A filing amendments.",
+                    "default": False,
+                },
+                "minOfferingAmount": {
+                    "type": "integer",
+                    "description": "[Form D] Minimum offering amount in USD (0 = any, e.g. 1000000 for $1M+ raises).",
+                    "minimum": 0,
+                    "maximum": 10000000000,
+                    "default": 0,
+                },
+                "maxOfferingAmount": {
+                    "type": "integer",
+                    "description": "[Form D] Optional upper bound in USD (0 = no cap, e.g. 50000000 to focus on $1M-$50M startup funding rounds).",
+                    "minimum": 0,
+                    "maximum": 10000000000,
+                    "default": 0,
+                },
+                "industryGroups": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "[Form D] Optional case-insensitive substring filter on SEC Form D industryGroup (e.g. 'Technology', 'Biotechnology', 'Health Care').",
+                    "default": [],
+                },
+                "excludePooledFunds": {
+                    "type": "boolean",
+                    "description": "[Form D] Enable for B2B sales and recruiting pipelines to filter out hedge/VC pooled investment vehicles, SPVs, and Section 3(c) funds so only operating startups remain.",
+                    "default": False,
+                },
+                "states": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "[Form D] Optional list of 2-letter US state codes (e.g. 'CA', 'NY', 'TX', 'MA', 'WA', 'DE').",
+                    "default": [],
+                },
+                "exemptions": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "[Form D] Optional filter by SEC Regulation D exemptions such as '506(b)', '506(c)', or '504'.",
+                    "default": [],
+                },
+                "enrichCompanyWebsite": {
+                    "type": "boolean",
+                    "description": "[Form D] Politely probe candidate public corporate homepages over pure HTTP (strictly skipping any access or anti-bot gates) to extract public business emails, basic B2B tech stack signals, and LinkedIn/X/GitHub links.",
+                    "default": False,
+                },
+                "companies": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "[Company Filings] Mix stock tickers ('NVDA', 'AAPL', 'MSFT', 'PLTR'), CIK numbers ('0001045810', '320193'), or company names ('NVIDIA', 'Apple'). Defaults to ['NVDA', 'AAPL'] when left empty in company_filings mode.",
+                    "default": [],
+                },
+                "filingTypes": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "[Company Filings] SEC filing form codes to extract (e.g. '10-K', '10-Q', '8-K', 'S-1', '20-F', 'DEF 14A', '4').",
+                    "default": ["10-K", "10-Q", "8-K", "S-1"],
+                },
+                "includeFinancialSummary": {
+                    "type": "boolean",
+                    "description": "[Company Filings] Fetch SEC XBRL companyfacts to attach latest annual & quarterly Revenue, Net Income, Cash & Equivalents, Operating Income, and Total Assets to every filing record.",
+                    "default": True,
+                },
+                "maxFilingsPerCompany": {
+                    "type": "integer",
+                    "description": "[Company Filings] Maximum matching SEC filings to return per requested company.",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 10,
+                },
+                "skipPreviousFilings": {
+                    "type": "boolean",
+                    "description": "Persist delivered SEC accession numbers for cross-run deduplication on recurring schedules.",
+                    "default": False,
+                },
+                "dedupListName": {
+                    "type": "string",
+                    "description": "Separate deduplication bucket name for distinct client pipelines.",
+                    "default": "default",
+                },
+                "maxResults": {
+                    "type": "integer",
+                    "description": "Hard cap on total SEC filings delivered in this run (1-10000; Apify Free tier previews up to 15 full-quality filings per run).",
+                    "minimum": 1,
+                    "maximum": 10000,
+                    "default": 25,
+                },
+            },
+        },
+    },
+    {
+        "name": "search_yc_startups",
+        "description": (
+            "Query the daily-synced directory of 6,400+ Y Combinator startups by batch (e.g. 'W27', 'F26', 'S26', 'W26'), "
+            "industry, tags, keyword, status, hiring intent, YC Top Companies, team size, and region — with built-in "
+            "polite pure-HTTP website enrichment for verified public business emails, LinkedIn/X/GitHub links, "
+            "ATS hiring boards (Ashby, Greenhouse, Lever, Workable, Workday), and 35+ B2B tech stack signals ($2.00/1K)."
+        ),
+        "annotations": {
+            "title": "Search 6,400+ Y Combinator Startups, Emails & ATS Signals",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "batches": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional YC batch filter supporting short codes and full names (e.g. 'W27', 'F26', 'S26', 'X26', 'W26', 'Winter 2026'). Leave empty to search across all batches.",
+                    "default": [],
+                },
+                "industries": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional YC industries or sub-industries (e.g. 'B2B', 'Fintech', 'Healthcare', 'Industrials', 'Consumer', 'Security'). Multiple values match with OR logic.",
+                    "default": [],
+                },
+                "tags": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional YC topic tags (e.g. 'AI', 'SaaS', 'Developer Tools', 'Generative AI', 'Open Source', 'Robotics'). Multiple values match with OR logic.",
+                    "default": [],
+                },
+                "searchQuery": {
+                    "type": "string",
+                    "description": "Full-text keyword search across company name, one-liner, long description, industries, and tags (e.g. 'AI', 'voice agent', 'payments', 'kubernetes').",
+                    "default": "",
+                },
+                "status": {
+                    "type": "string",
+                    "enum": ["Active", "Acquired", "Public", "Inactive", "Any"],
+                    "description": "Filter YC companies by current operating status. Defaults to 'Active'.",
+                    "default": "Active",
+                },
+                "onlyHiring": {
+                    "type": "boolean",
+                    "description": "Keep only YC companies actively hiring right now (isHiring = true).",
+                    "default": False,
+                },
+                "onlyTopCompanies": {
+                    "type": "boolean",
+                    "description": "Restrict results to YC's official Top Companies list.",
+                    "default": False,
+                },
+                "minTeamSize": {
+                    "type": "integer",
+                    "description": "Minimum reported headcount (0 = any, e.g. 10 for post-seed / Series A+ startups).",
+                    "minimum": 0,
+                    "maximum": 100000,
+                    "default": 0,
+                },
+                "maxTeamSize": {
+                    "type": "integer",
+                    "description": "Optional upper headcount limit (0 = no cap, e.g. 200).",
+                    "minimum": 0,
+                    "maximum": 100000,
+                    "default": 0,
+                },
+                "regions": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional region, country, or city filter (e.g. 'United States', 'San Francisco', 'New York', 'Europe', 'United Kingdom', 'Remote'; supports aliases like 'US', 'UK', 'SF', 'NYC').",
+                    "default": [],
+                },
+                "sortBy": {
+                    "type": "string",
+                    "enum": ["newest_batch", "team_size_desc", "team_size_asc", "launched_desc"],
+                    "description": "Control how matching YC companies are ordered before applying maxResults.",
+                    "default": "newest_batch",
+                },
+                "enrichWebsiteAndContacts": {
+                    "type": "boolean",
+                    "description": "Politely probe each matched company's public website over pure HTTP (strictly skipping anti-bot gates and parked domains) to extract public business emails, LinkedIn/X/GitHub links, Ashby/Greenhouse/Lever/Workable/Workday ATS URLs, and B2B tech stack signals.",
+                    "default": True,
+                },
+                "skipPreviousCompanies": {
+                    "type": "boolean",
+                    "description": "Persist delivered YC company IDs for cross-run deduplication on recurring schedules.",
+                    "default": False,
+                },
+                "dedupListName": {
+                    "type": "string",
+                    "description": "Separate deduplication bucket name for distinct client pipelines.",
+                    "default": "default",
+                },
+                "maxResults": {
+                    "type": "integer",
+                    "description": "Hard cap on total YC companies delivered in this run (1-10000; Apify Free tier previews up to 15 full-quality companies per run).",
+                    "minimum": 1,
+                    "maximum": 10000,
                     "default": 25,
                 },
             },
@@ -471,7 +983,7 @@ TOOLS_SPEC: list[dict[str, Any]] = [
     },
 ]
 
-# 内置四大高价值 GTM 工作流提示词模板（精准对应 4 个公开 Public Task 场景）
+# 内置六大高价值 GTM 工作流提示词模板（覆盖全部 6 艘云端引擎与核心 Public Task 场景）
 PROMPTS_SPEC: list[dict[str, Any]] = [
     {
         "name": "competitor-churn-displacement",
@@ -486,7 +998,7 @@ PROMPTS_SPEC: list[dict[str, Any]] = [
     },
     {
         "name": "agency-missing-pixel-pitch",
-        "description": "Build a targeted list of high-spend ecommerce stores in a niche that use Klaviyo but lack a specific ad pixel.",
+        "description": "Build a targeted list of high-spend ecommerce stores across 68,100+ active storefronts that use Klaviyo but lack a specific ad pixel.",
         "arguments": [
             {"name": "niche", "description": "Store niche keyword (e.g. 'skincare', 'coffee')", "required": True},
             {"name": "missing_tech", "description": "Missing pixel or app (e.g. 'TikTok Pixel')", "required": False},
@@ -494,7 +1006,7 @@ PROMPTS_SPEC: list[dict[str, Any]] = [
     },
     {
         "name": "fortune500-workday-hiring-radar",
-        "description": "Track fresh AI, engineering, or GTM roles across 1,534+ Fortune 500 Workday portals with disclosed salaries and tech stack signals.",
+        "description": "Track fresh AI, engineering, or GTM roles across 1,514+ Fortune 500 Workday portals with disclosed salaries and tech stack signals.",
         "arguments": [
             {"name": "role_keyword", "description": "Target role or skill (e.g. 'Machine Learning', 'RevOps')", "required": True},
             {"name": "companies", "description": "Optional comma-separated company names/domains (e.g. 'NVIDIA,Salesforce,Adobe')", "required": False},
@@ -502,50 +1014,93 @@ PROMPTS_SPEC: list[dict[str, Any]] = [
     },
     {
         "name": "multi-ats-ai-hiring-signals",
-        "description": "Scan 4,066+ verified employers across 7 ATS platforms for fresh hiring velocity and B2B software buying intent.",
+        "description": "Scan 4,060+ verified employers across 7 ATS platforms for fresh hiring velocity and B2B software buying intent.",
         "arguments": [
             {"name": "query", "description": "Role or B2B software signal (e.g. 'AI Engineer', 'Snowflake', 'HubSpot')", "required": True},
             {"name": "days", "description": "Lookback window in days (default: 7)", "required": False},
         ],
     },
+    {
+        "name": "sec-form-d-funding-radar",
+        "description": "Discover newly funded US operating startups ($1M-$50M) from live SEC Form D XML filings with executives & optional website/email enrichment, OR fetch 10-K/10-Q/8-K/S-1 filings & XBRL financials for public tickers.",
+        "arguments": [
+            {
+                "name": "mode",
+                "description": "Extraction mode: 'form_d_leads' (default) or 'company_filings'",
+                "required": False,
+            },
+            {
+                "name": "query_or_tickers",
+                "description": "Sector keyword for Form D (e.g. 'AI', 'Biotech') OR comma-separated tickers for company_filings (e.g. 'NVDA,AAPL,MSFT')",
+                "required": False,
+            },
+            {
+                "name": "min_offering_usd",
+                "description": "Minimum Form D offering amount in USD (default: 1000000)",
+                "required": False,
+            },
+        ],
+    },
+    {
+        "name": "yc-hiring-startups-outbound",
+        "description": "Filter actively hiring Y Combinator startups by recent batches, industry/tags, team size, and region with live public business email, social, and ATS board enrichment.",
+        "arguments": [
+            {
+                "name": "batches",
+                "description": "Comma-separated YC batch codes (e.g. 'W27,F26,S26,W26', default: 'F26,S26,W26')",
+                "required": False,
+            },
+            {
+                "name": "query",
+                "description": "Optional keyword or sector focus (e.g. 'AI', 'Developer Tools', 'Fintech')",
+                "required": False,
+            },
+            {
+                "name": "region",
+                "description": "Optional region filter (e.g. 'United States', 'Europe', 'Remote')",
+                "required": False,
+            },
+        ],
+    },
 ]
 
-# 暴露给 MCP 客户端的自省资源目录（含完整 4 工具概览与 4 个 Public Task 预设模板）
+# 暴露给 MCP 客户端的自省资源目录（含完整 6 舰概览与 14 个 Public Task 预设模板）
 RESOURCES_SPEC: list[dict[str, Any]] = [
     {
         "uri": "noctua://catalog/overview",
-        "name": "Noctua Data B2B Actor Suite Overview (v2)",
-        "description": "Capabilities, built-in index coverage, pricing tiers, and Public Task links for all 4 Noctua Data MCP tools.",
+        "name": "Noctua Data B2B Actor Suite Overview (v2.1 — 6 Engines)",
+        "description": "Capabilities, built-in index coverage, pricing tiers, ecosystem links, and Public Task landing pages for all 6 Noctua Data MCP tools.",
         "mimeType": "application/json",
     },
     {
         "uri": "noctua://catalog/public-tasks",
-        "name": "Noctua Data 4 Pre-Configured Public Task Templates",
-        "description": "Ready-to-run Apify Public Task IDs, Store landing URLs, sync API endpoints, and recommended JSON payloads for all 4 Noctua engines.",
+        "name": "Noctua Data 14 Pre-Configured Public Task Templates",
+        "description": "Ready-to-run Apify Public Task IDs across all 6 Noctua engines (10 core fleet presets + 4 SEC EDGAR & Y Combinator presets), Store landing URLs, sync API endpoints, and recommended JSON payloads.",
         "mimeType": "application/json",
     },
 ]
 
 
 def _build_overview_catalog() -> dict[str, Any]:
-    """构造 `noctua://catalog/overview` 资源的结构化 JSON 概览。"""
+    """构造 `noctua://catalog/overview` 资源的结构化 JSON 概览（含六舰能力与生态互链）。"""
     return {
         "provider": "Noctua Data",
         "serverVersion": SERVER_VERSION,
-        "profileUrl": "https://apify.com/kkhome",
-        "repositoryUrl": "https://github.com/kkhomej33-netizen/noctua-b2b-mcp",
+        "profileUrl": ECOSYSTEM_LINKS["apifyProfile"],
+        "repositoryUrl": ECOSYSTEM_LINKS["mcpRepository"],
+        "ecosystemLinks": ECOSYSTEM_LINKS,
         "tools": [
             {
                 "tool": "search_ats_jobs",
                 "actor": "kkhome/unified-ats-jobs",
-                "coverage": "4,066+ verified employers, 780K+ active jobs across 7 ATS platforms",
+                "coverage": "4,060+ verified employers, 780K+ active jobs across 7 ATS platforms",
                 "pricingUsdPer1K": 1.50,
                 "publicTaskUrl": _TOOL_TO_TASK["search_ats_jobs"]["taskUrl"],
             },
             {
                 "tool": "discover_ecommerce_store_leads",
                 "actor": "kkhome/store-tech-leads",
-                "coverage": "16,345+ verified Shopify & WooCommerce stores + live web long-tail discovery",
+                "coverage": "68,100+ active verified Shopify (53,259) & WooCommerce (14,854) stores + live web long-tail discovery & 85+ SaaS apps",
                 "pricingUsdPer1K": 2.00,
                 "publicTaskUrl": _TOOL_TO_TASK["discover_ecommerce_store_leads"]["taskUrl"],
             },
@@ -559,9 +1114,23 @@ def _build_overview_catalog() -> dict[str, Any]:
             {
                 "tool": "search_workday_jobs",
                 "actor": "kkhome/workday-jobs-scraper",
-                "coverage": "1,534+ verified Fortune 500 & tech Workday portals (560K+ active jobs) via pure CXS JSON API",
+                "coverage": "1,514+ verified Fortune 500 & tech Workday portals (550K+ active jobs) via pure CXS JSON API",
                 "pricingUsdPer1K": 1.00,
                 "publicTaskUrl": _TOOL_TO_TASK["search_workday_jobs"]["taskUrl"],
+            },
+            {
+                "tool": "search_sec_edgar_funding",
+                "actor": "kkhome/sec-edgar-funding-leads",
+                "coverage": "Live SEC EDGAR Form D private funding XML leads (with website/email enrichment) & public 10-K/10-Q/8-K/S-1 XBRL financials",
+                "pricingUsdPer1K": 1.50,
+                "publicTaskUrl": _TOOL_TO_TASK["search_sec_edgar_funding"]["taskUrl"],
+            },
+            {
+                "tool": "search_yc_startups",
+                "actor": "kkhome/yc-startup-founder-leads",
+                "coverage": "6,400+ daily-synced Y Combinator startups with polite public website email, social, ATS board & tech stack enrichment",
+                "pricingUsdPer1K": 2.00,
+                "publicTaskUrl": _TOOL_TO_TASK["search_yc_startups"]["taskUrl"],
             },
         ],
     }
@@ -671,9 +1240,9 @@ def handle_rpc_request(msg: dict[str, Any]) -> dict[str, Any] | None:
             missing = p_args.get("missing_tech", "TikTok Pixel")
             task_url = _TOOL_TO_TASK["discover_ecommerce_store_leads"]["taskUrl"]
             text = (
-                f"Use discover_ecommerce_store_leads with searchQuery='{niche}', requiredTech='Klaviyo', "
-                f"missingTech='{missing}', minTechSpendUsd=80, onlyWithEmail=true, and skipPreviousStores=true. "
-                f"Reference Public Task template: {task_url}"
+                f"Use discover_ecommerce_store_leads across 68,100+ active storefronts with searchQuery='{niche}', "
+                f"requiredTech='Klaviyo', missingTech='{missing}', minTechSpendUsd=80, onlyWithEmail=true, "
+                f"and skipPreviousStores=true. Reference Public Task template: {task_url}"
             )
         elif p_name == "fortune500-workday-hiring-radar":
             role_kw = p_args.get("role_keyword", "Machine Learning")
@@ -681,7 +1250,7 @@ def handle_rpc_request(msg: dict[str, Any]) -> dict[str, Any] | None:
             cos_clause = (
                 f"companies={[c.strip() for c in raw_cos.split(',') if c.strip()]}"
                 if raw_cos
-                else "companies=[] (scan across all 1,534+ indexed Fortune 500 Workday portals)"
+                else "companies=[] (scan across all 1,514+ indexed Fortune 500 Workday portals)"
             )
             task_url = _TOOL_TO_TASK["search_workday_jobs"]["taskUrl"]
             text = (
@@ -696,6 +1265,48 @@ def handle_rpc_request(msg: dict[str, Any]) -> dict[str, Any] | None:
             text = (
                 f"Use search_ats_jobs with searchQuery='{query}', postedWithinDays={days}, maxResults=25, "
                 f"and group hiring employers by companyDomain, disclosed salary range, and detected B2B tech tools. "
+                f"Reference Public Task template: {task_url}"
+            )
+        elif p_name == "sec-form-d-funding-radar":
+            sec_mode = str(p_args.get("mode") or "form_d_leads").strip()
+            raw_qt = str(p_args.get("query_or_tickers") or "").strip()
+            if sec_mode == "company_filings":
+                tickers = [t.strip() for t in raw_qt.split(",") if t.strip()] if raw_qt else ["NVDA", "AAPL", "MSFT"]
+                task_url = _TASK_BY_ID["sp500-sec-10k-10q-xbrl-financials"]["taskUrl"]
+                text = (
+                    f"Use search_sec_edgar_funding with mode='company_filings', companies={tickers}, "
+                    f"filingTypes=['10-K', '10-Q', '8-K', 'S-1'], daysBack=0, maxResults=25, and summarize "
+                    f"latest filing URLs alongside normalized XBRL Revenue, Net Income, and Cash metrics. "
+                    f"Reference Public Task template: {task_url}"
+                )
+            else:
+                min_amt = p_args.get("min_offering_usd", 1000000)
+                q_clause = f"searchQuery='{raw_qt}', " if raw_qt else ""
+                task_url = _TASK_BY_ID["newly-funded-us-startups-form-d-1m-50m"]["taskUrl"]
+                text = (
+                    f"Use search_sec_edgar_funding with mode='form_d_leads', {q_clause}daysBack=0, "
+                    f"minOfferingAmount={min_amt}, maxOfferingAmount=50000000, excludePooledFunds=true, "
+                    f"enrichCompanyWebsite=true, maxResults=25, and output a structured outbound table of "
+                    f"funded startups, offering amounts, executives, websites, and contact emails. "
+                    f"Reference Public Task template: {task_url}"
+                )
+        elif p_name == "yc-hiring-startups-outbound":
+            raw_batches = str(p_args.get("batches") or "F26,S26,W26").strip()
+            batch_list = [b.strip() for b in raw_batches.split(",") if b.strip()]
+            q_val = str(p_args.get("query") or "").strip()
+            reg_val = str(p_args.get("region") or "").strip()
+            extra_parts = []
+            if q_val:
+                extra_parts.append(f"searchQuery='{q_val}'")
+            if reg_val:
+                extra_parts.append(f"regions={[reg_val]}")
+            extra_clause = (", " + ", ".join(extra_parts)) if extra_parts else ""
+            task_url = _TOOL_TO_TASK["search_yc_startups"]["taskUrl"]
+            text = (
+                f"Use search_yc_startups with batches={batch_list}, status='Active', onlyHiring=true, "
+                f"minTeamSize=5, enrichWebsiteAndContacts=true{extra_clause}, maxResults=25, and build an "
+                f"outreach-ready summary with company one-liner, team size, verified business emails, "
+                f"ATS hiring board URL, LinkedIn/GitHub, and detected B2B tech stack signals. "
                 f"Reference Public Task template: {task_url}"
             )
         else:
@@ -724,6 +1335,7 @@ def handle_rpc_request(msg: dict[str, Any]) -> dict[str, Any] | None:
             payload_obj = {
                 "provider": "Noctua Data",
                 "serverVersion": SERVER_VERSION,
+                "totalCount": len(PUBLIC_TASKS_SPEC),
                 "publicTasks": PUBLIC_TASKS_SPEC,
             }
         else:
