@@ -352,7 +352,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-ads-transparency-scraper",
         "taskId": "LJrK34ihSRP4vanee",
         "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-transparency-by-domain",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-transparency-by-domain",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/LJrK34ihSRP4vanee/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.95,
         "recommendedPayload": {
@@ -372,7 +372,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-ads-transparency-scraper",
         "taskId": "M5W1Yqc1eBkfUCd0E",
         "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-competitor-video-ads",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-competitor-video-ads",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/M5W1Yqc1eBkfUCd0E/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.95,
         "recommendedPayload": {
@@ -391,7 +391,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-ads-transparency-scraper",
         "taskId": "03KG4lhBHjAr6US9l",
         "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-eu-dsa-monitor",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-eu-dsa-monitor",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/03KG4lhBHjAr6US9l/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.95,
         "recommendedPayload": {
@@ -410,7 +410,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-ads-transparency-scraper",
         "taskId": "fPE2gZDREhTiUbjEw",
         "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-landing-page-utm-audit",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-landing-page-utm-audit",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/fPE2gZDREhTiUbjEw/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.95,
         "recommendedPayload": {
@@ -429,7 +429,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-play-reviews-scraper",
         "taskId": "GsoQuPyvJzrVSVoDl",
         "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/google-play-1-to-3-star-churn-monitor",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/examples/google-play-1-to-3-star-churn-monitor",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/GsoQuPyvJzrVSVoDl/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.30,
         "recommendedPayload": {
@@ -451,7 +451,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-play-reviews-scraper",
         "taskId": "JG6D9qG0VCrRzFr8k",
         "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/apple-app-store-competitor-reviews",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/examples/apple-app-store-competitor-reviews",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/JG6D9qG0VCrRzFr8k/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.30,
         "recommendedPayload": {
@@ -473,7 +473,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-play-reviews-scraper",
         "taskId": "mTlVacnNV8Uep6T9T",
         "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/ios-android-dual-store-pain-tracker",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/examples/ios-android-dual-store-pain-tracker",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/mTlVacnNV8Uep6T9T/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.30,
         "recommendedPayload": {
@@ -496,7 +496,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/google-play-reviews-scraper",
         "taskId": "Gb95CWE9iOrreyQwn",
         "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
-        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/app-version-crash-regression-monitor",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/examples/app-version-crash-regression-monitor",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/Gb95CWE9iOrreyQwn/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.30,
         "recommendedPayload": {
@@ -519,7 +519,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/youtube-channel-comments-monitor",
         "taskId": "W9xxF2J1ayrCVdPX2",
         "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
-        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-channel-videos-monitor",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-channel-videos-monitor",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/W9xxF2J1ayrCVdPX2/run-sync-get-dataset-items",
         "pricingUsdPer1K": 1.50,
         "recommendedPayload": {
@@ -537,7 +537,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/youtube-channel-comments-monitor",
         "taskId": "v3ZA54eDdb7UfzigW",
         "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
-        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-comments-newest-scraper",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-comments-newest-scraper",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/v3ZA54eDdb7UfzigW/run-sync-get-dataset-items",
         "pricingUsdPer1K": 0.80,
         "recommendedPayload": {
@@ -557,7 +557,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/youtube-channel-comments-monitor",
         "taskId": "RZbK8avvX4ZflSmh4",
         "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
-        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-buyer-intent-lead-radar",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-buyer-intent-lead-radar",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/RZbK8avvX4ZflSmh4/run-sync-get-dataset-items",
         "pricingUsdPer1K": 1.50,
         "recommendedPayload": {
@@ -580,7 +580,7 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
         "actor": "kkhome/youtube-channel-comments-monitor",
         "taskId": "oU4oy8baCYaGz1zML",
         "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
-        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-competitor-pain-monitor",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-competitor-pain-monitor",
         "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/oU4oy8baCYaGz1zML/run-sync-get-dataset-items",
         "pricingUsdPer1K": 1.50,
         "recommendedPayload": {

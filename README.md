@@ -37,23 +37,23 @@ Test live sample output in one click in your browser or trigger directly via MCP
 
 | Public Task Preset | MCP Tool | Task ID | One-Click Store Landing Page |
 | :--- | :--- | :--- | :--- |
-| **YouTube Channel New Videos Monitor (Incremental `onlyNewVideos`)** | `monitor_youtube_channels_comments` | `W9xxF2J1ayrCVdPX2` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-channel-videos-monitor) |
-| **YouTube Comments Scraper — Newest First (256MB, from $0.45/1K)** | `monitor_youtube_channels_comments` | `v3ZA54eDdb7UfzigW` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-comments-newest-scraper) |
-| **YouTube Buyer-Intent Comment Lead Radar (Zero-LLM Scoring)** | `monitor_youtube_channels_comments` | `RZbK8avvX4ZflSmh4` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-buyer-intent-lead-radar) |
-| **YouTube Competitor Channel & Pain-Point Alert Monitor** | `monitor_youtube_channels_comments` | `oU4oy8baCYaGz1zML` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-competitor-pain-monitor) |
+| **YouTube Channel New Videos Monitor (Incremental `onlyNewVideos`)** | `monitor_youtube_channels_comments` | `W9xxF2J1ayrCVdPX2` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-channel-videos-monitor) |
+| **YouTube Comments Scraper — Newest First (256MB, from $0.45/1K)** | `monitor_youtube_channels_comments` | `v3ZA54eDdb7UfzigW` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-comments-newest-scraper) |
+| **YouTube Buyer-Intent Comment Lead Radar (Zero-LLM Scoring)** | `monitor_youtube_channels_comments` | `RZbK8avvX4ZflSmh4` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-buyer-intent-lead-radar) |
+| **YouTube Competitor Channel & Pain-Point Alert Monitor** | `monitor_youtube_channels_comments` | `oU4oy8baCYaGz1zML` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-competitor-pain-monitor) |
 
 ### Competitive Ads & Mobile App Reviews Landing Pages (8 Public Tasks — v2.2)
 
 | Public Task Preset | MCP Tool | Task ID | One-Click Store Landing Page |
 | :--- | :--- | :--- | :--- |
-| **Google Ads Transparency Creatives by Domain (Search, Display & Video)** | `monitor_google_ads_transparency` | `LJrK34ihSRP4vanee` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-transparency-by-domain) |
-| **Google & YouTube Competitor Video Ads Tracker** | `monitor_google_ads_transparency` | `M5W1Yqc1eBkfUCd0E` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-competitor-video-ads) |
-| **EU DSA Google Ads Impression Ranges & Compliance Monitor** | `monitor_google_ads_transparency` | `03KG4lhBHjAr6US9l` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-eu-dsa-monitor) |
-| **Google Ads Landing-Page UTM & Ad Pixel Audit (Direct 64KB)** | `monitor_google_ads_transparency` | `fPE2gZDREhTiUbjEw` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-landing-page-utm-audit) |
-| **Google Play 1-3 Star Churn & Complaint Monitor** | `monitor_app_store_reviews` | `GsoQuPyvJzrVSVoDl` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/google-play-1-to-3-star-churn-monitor) |
-| **Apple App Store Competitor Negative Reviews Extractor** | `monitor_app_store_reviews` | `JG6D9qG0VCrRzFr8k` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/apple-app-store-competitor-reviews) |
-| **iOS & Android Dual-Store Unified Pain-Tag Tracker** | `monitor_app_store_reviews` | `mTlVacnNV8Uep6T9T` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/ios-android-dual-store-pain-tracker) |
-| **Mobile App Version Crash Regression Monitor (1-2 Star)** | `monitor_app_store_reviews` | `Gb95CWE9iOrreyQwn` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/app-version-crash-regression-monitor) |
+| **Google Ads Transparency Creatives by Domain (Search, Display & Video)** | `monitor_google_ads_transparency` | `LJrK34ihSRP4vanee` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-transparency-by-domain) |
+| **Google & YouTube Competitor Video Ads Tracker** | `monitor_google_ads_transparency` | `M5W1Yqc1eBkfUCd0E` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-competitor-video-ads) |
+| **EU DSA Google Ads Impression Ranges & Compliance Monitor** | `monitor_google_ads_transparency` | `03KG4lhBHjAr6US9l` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-eu-dsa-monitor) |
+| **Google Ads Landing-Page UTM & Ad Pixel Audit (Direct 64KB)** | `monitor_google_ads_transparency` | `fPE2gZDREhTiUbjEw` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/examples/google-ads-landing-page-utm-audit) |
+| **Google Play 1-3 Star Churn & Complaint Monitor** | `monitor_app_store_reviews` | `GsoQuPyvJzrVSVoDl` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/examples/google-play-1-to-3-star-churn-monitor) |
+| **Apple App Store Competitor Negative Reviews Extractor** | `monitor_app_store_reviews` | `JG6D9qG0VCrRzFr8k` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/examples/apple-app-store-competitor-reviews) |
+| **iOS & Android Dual-Store Unified Pain-Tag Tracker** | `monitor_app_store_reviews` | `mTlVacnNV8Uep6T9T` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/examples/ios-android-dual-store-pain-tracker) |
+| **Mobile App Version Crash Regression Monitor (1-2 Star)** | `monitor_app_store_reviews` | `Gb95CWE9iOrreyQwn` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/examples/app-version-crash-regression-monitor) |
 
 ### Core 4-Fleet Published Landing Pages (10 Public Tasks)
 
