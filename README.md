@@ -1,6 +1,7 @@
 # Noctua B2B Data & GTM MCP Server (v2.3)
 
 [![noctua-b2b-mcp MCP server](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp)
+[![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-4%20Remote%20Servers-1f6feb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.kkhomej33-netizen)
 [![M8ven Score](https://m8ven.ai/badge/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?v=f165697ca7aa681d53beed96cf5bb98b)](https://m8ven.ai/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?s=readme)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -10,6 +11,19 @@
 Official zero-dependency Model Context Protocol (MCP) server for **[Noctua Data](https://apify.com/kkhome)** — exposing **9 lightweight, browserless B2B intelligence & competitive monitoring engines**, **9 GTM/monitoring workflow prompts**, and **26 pre-configured Public Task presets** for **Claude Desktop**, **Claude Code**, **Cursor**, **Antigravity**, **Glama**, **Clay**, and **n8n** workflows.
 
 All cloud extraction engines execute on minimal **256 MB** serverless containers via official public APIs and clean SSR/RPC parsing, keeping platform compute overhead near **$0.00** with built-in cross-run deduplication.
+
+---
+
+## Official MCP Registry (Zero-Install Remote Streamable HTTP)
+
+Prefer zero local installation? All 4 distinct remote MCP servers are published and active on the **[Official Model Context Protocol Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.kkhomej33-netizen)** (pass your Apify API token via `Authorization: Bearer <APIFY_TOKEN>`):
+
+| Official Registry ID | Streamable HTTP Endpoint | Manifest |
+| :--- | :--- | :--- |
+| `io.github.kkhomej33-netizen/google-ads-transparency-mcp` | `https://kkhome--google-ads-transparency-scraper.apify.actor/mcp` | [`server.json`](registry/google-ads-transparency/server.json) |
+| `io.github.kkhomej33-netizen/app-store-reviews-mcp` | `https://kkhome--google-play-reviews-scraper.apify.actor/mcp` | [`server.json`](registry/app-store-reviews/server.json) |
+| `io.github.kkhomej33-netizen/youtube-channel-comments-mcp` | `https://kkhome--youtube-channel-comments-monitor.apify.actor/mcp` | [`server.json`](registry/youtube-channel-comments/server.json) |
+| `io.github.kkhomej33-netizen/noctua-b2b-intelligence-mcp` | `https://mcp.apify.com/?tools=kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/unified-ats-jobs,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads` | [`server.json`](registry/noctua-b2b-intelligence/server.json) |
 
 ---
 
