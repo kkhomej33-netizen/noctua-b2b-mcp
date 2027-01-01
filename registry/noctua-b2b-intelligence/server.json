@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kkhomej33-netizen/noctua-b2b-intelligence-mcp",
+  "title": "Noctua B2B Data & GTM MCP",
+  "description": "Query 68K+ Shopify/Woo stores, 4K+ ATS employers, SEC Form D filings, and YC startups via Apify.",
+  "version": "2.3.0",
+  "websiteUrl": "https://kkhomej33-netizen.github.io/noctua-open-index/",
+  "repository": {
+    "url": "https://github.com/kkhomej33-netizen/noctua-b2b-mcp",
+    "source": "github",
+    "id": "1460872234"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.apify.com/?tools=kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/unified-ats-jobs,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token sent as a Bearer token (console.apify.com > Settings > API & Integrations).",
+          "value": "Bearer {apify_token}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "apify_token": {
+              "description": "Your Apify API token",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

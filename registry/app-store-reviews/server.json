@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kkhomej33-netizen/app-store-reviews-mcp",
+  "title": "Google Play & App Store Reviews MCP",
+  "description": "Fetch Google Play & Apple App Store reviews with crash regression and pain tagging via Apify.",
+  "version": "1.0.2",
+  "websiteUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+  "repository": {
+    "url": "https://github.com/kkhomej33-netizen/app-store-churn-radar",
+    "source": "github",
+    "id": "1520207353"
+  },
+  "icons": [
+    {
+      "src": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/LyJENgQIWfalY6uW1-actor-WMmQz1FnJfqcuGGpt-1aIhicvvj7-google-play-reviews.jpg",
+      "mimeType": "image/jpeg"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kkhome--google-play-reviews-scraper.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token sent as a Bearer token (console.apify.com > Settings > API & Integrations).",
+          "value": "Bearer {apify_token}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "apify_token": {
+              "description": "Your Apify API token",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
