@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Noctua Data 官方轻量 MCP Server 网关 (v2.1.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
-桥接 NOCTUA 六大 Apify 云端 B2B 数据引擎与 14 个公开预配置 Public Task 模板。
+"""Noctua Data 官方轻量 MCP Server 网关 (v2.2.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
+桥接 NOCTUA 八大 Apify 云端 B2B 与竞品监控引擎（含 Google Ads 透明度与双端应用商店评论）与 22 个公开预配置 Public Task 模板。
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import urllib.request
 from typing import Any
 
 SERVER_NAME = "noctua-b2b-mcp"
-SERVER_VERSION = "2.1.0"
+SERVER_VERSION = "2.2.0"
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07")
 
 # 免费开源生态与实时基准站点链接
@@ -25,9 +25,11 @@ ECOSYSTEM_LINKS: dict[str, str] = {
     "openDataIndex": "https://kkhomej33-netizen.github.io/noctua-open-index/",
     "openSourceCli": "https://github.com/kkhomej33-netizen/noctua-ecom-cli",
     "automationBlueprints": "https://github.com/kkhomej33-netizen/noctua-automation-blueprints",
+    "googleAdsAlertsAction": "https://github.com/kkhomej33-netizen/google-ads-competitor-slack-alerts",
+    "appStoreChurnRadarAction": "https://github.com/kkhomej33-netizen/app-store-churn-radar",
 }
 
-# MCP 工具名称到 Apify 云端六舰 Actor Slug 的映射表
+# MCP 工具名称到 Apify 云端八舰 Actor Slug 的映射表（严格保留旧 6 舰向后兼容，纯增量追加 2 艘竞品监控新舰）
 ACTOR_ENDPOINTS: dict[str, str] = {
     "search_ats_jobs": "kkhome~unified-ats-jobs",
     "discover_ecommerce_store_leads": "kkhome~store-tech-leads",
@@ -35,9 +37,11 @@ ACTOR_ENDPOINTS: dict[str, str] = {
     "search_workday_jobs": "kkhome~workday-jobs-scraper",
     "search_sec_edgar_funding": "kkhome~sec-edgar-funding-leads",
     "search_yc_startups": "kkhome~yc-startup-founder-leads",
+    "monitor_google_ads_transparency": "kkhome~google-ads-transparency-scraper",
+    "monitor_app_store_reviews": "kkhome~google-play-reviews-scraper",
 }
 
-# 14 个已正式上线公开预配置 Apify Public Task 模板元数据（前 4 舰 10 个 + 第 5/6 舰 4 个，全部与线上一致）
+# 22 个已正式上线公开预配置 Apify Public Task 模板元数据（旧 6 舰 14 个 + 双新舰 8 个，全部与线上一致）
 PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
     {
         "id": "us-shopify-woocommerce-klaviyo-emails",
@@ -339,6 +343,173 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
             "maxResults": 50,
         },
     },
+    {
+        "id": "google-ads-transparency-by-domain",
+        "title": "Google Ads Transparency Creatives by Domain (Search, Display & Video)",
+        "mcpTool": "monitor_google_ads_transparency",
+        "actor": "kkhome/google-ads-transparency-scraper",
+        "taskId": "LJrK34ihSRP4vanee",
+        "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-transparency-by-domain",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/LJrK34ihSRP4vanee/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.95,
+        "recommendedPayload": {
+            "domain": "shopify.com",
+            "region": "US",
+            "format": "ALL",
+            "onlyNewAds": False,
+            "includeCreativeDetails": False,
+            "enrichLandingPages": False,
+            "maxResults": 25,
+        },
+    },
+    {
+        "id": "google-ads-competitor-video-ads",
+        "title": "Google & YouTube Competitor Video Ads Tracker",
+        "mcpTool": "monitor_google_ads_transparency",
+        "actor": "kkhome/google-ads-transparency-scraper",
+        "taskId": "M5W1Yqc1eBkfUCd0E",
+        "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-competitor-video-ads",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/M5W1Yqc1eBkfUCd0E/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.95,
+        "recommendedPayload": {
+            "domain": "shopify.com",
+            "region": "US",
+            "format": "VIDEO",
+            "daysBack": 30,
+            "onlyNewAds": False,
+            "maxResults": 25,
+        },
+    },
+    {
+        "id": "google-ads-eu-dsa-monitor",
+        "title": "EU DSA Google Ads Impression Ranges & Compliance Monitor",
+        "mcpTool": "monitor_google_ads_transparency",
+        "actor": "kkhome/google-ads-transparency-scraper",
+        "taskId": "03KG4lhBHjAr6US9l",
+        "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-eu-dsa-monitor",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/03KG4lhBHjAr6US9l/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.95,
+        "recommendedPayload": {
+            "domain": "shopify.com",
+            "region": "DE",
+            "format": "ALL",
+            "includeCreativeDetails": True,
+            "onlyNewAds": False,
+            "maxResults": 25,
+        },
+    },
+    {
+        "id": "google-ads-landing-page-utm-audit",
+        "title": "Google Ads Landing-Page UTM & Ad Pixel Audit (Direct 64KB)",
+        "mcpTool": "monitor_google_ads_transparency",
+        "actor": "kkhome/google-ads-transparency-scraper",
+        "taskId": "fPE2gZDREhTiUbjEw",
+        "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-landing-page-utm-audit",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/fPE2gZDREhTiUbjEw/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.95,
+        "recommendedPayload": {
+            "domain": "shopify.com",
+            "region": "US",
+            "format": "TEXT",
+            "enrichLandingPages": True,
+            "onlyNewAds": False,
+            "maxResults": 25,
+        },
+    },
+    {
+        "id": "google-play-1-to-3-star-churn-monitor",
+        "title": "Google Play 1-3 Star Churn & Complaint Monitor",
+        "mcpTool": "monitor_app_store_reviews",
+        "actor": "kkhome/google-play-reviews-scraper",
+        "taskId": "GsoQuPyvJzrVSVoDl",
+        "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/google-play-1-to-3-star-churn-monitor",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/GsoQuPyvJzrVSVoDl/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.30,
+        "recommendedPayload": {
+            "apps": ["com.spotify.music"],
+            "minStars": 1,
+            "maxStars": 3,
+            "sort": "newest",
+            "country": "us",
+            "lang": "en",
+            "onlyNewReviews": False,
+            "includeAppDetails": True,
+            "maxReviews": 30,
+        },
+    },
+    {
+        "id": "apple-app-store-competitor-reviews",
+        "title": "Apple App Store Competitor Negative Reviews Extractor",
+        "mcpTool": "monitor_app_store_reviews",
+        "actor": "kkhome/google-play-reviews-scraper",
+        "taskId": "JG6D9qG0VCrRzFr8k",
+        "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/apple-app-store-competitor-reviews",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/JG6D9qG0VCrRzFr8k/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.30,
+        "recommendedPayload": {
+            "apps": ["324684580"],
+            "minStars": 1,
+            "maxStars": 3,
+            "sort": "newest",
+            "country": "us",
+            "lang": "en",
+            "onlyNewReviews": False,
+            "includeAppDetails": True,
+            "maxReviews": 30,
+        },
+    },
+    {
+        "id": "ios-android-dual-store-pain-tracker",
+        "title": "iOS & Android Dual-Store Unified Pain-Tag Tracker",
+        "mcpTool": "monitor_app_store_reviews",
+        "actor": "kkhome/google-play-reviews-scraper",
+        "taskId": "mTlVacnNV8Uep6T9T",
+        "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/ios-android-dual-store-pain-tracker",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/mTlVacnNV8Uep6T9T/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.30,
+        "recommendedPayload": {
+            "apps": ["com.spotify.music", "324684580"],
+            "minStars": 1,
+            "maxStars": 3,
+            "sort": "newest",
+            "country": "us",
+            "lang": "en",
+            "onlyNewReviews": True,
+            "monitorKey": "dual-store-pain-tracker",
+            "includeAppDetails": True,
+            "maxReviews": 100,
+        },
+    },
+    {
+        "id": "app-version-crash-regression-monitor",
+        "title": "Mobile App Version Crash Regression Monitor (1-2 Star)",
+        "mcpTool": "monitor_app_store_reviews",
+        "actor": "kkhome/google-play-reviews-scraper",
+        "taskId": "Gb95CWE9iOrreyQwn",
+        "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+        "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/app-version-crash-regression-monitor",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/Gb95CWE9iOrreyQwn/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.30,
+        "recommendedPayload": {
+            "apps": ["com.spotify.music"],
+            "minStars": 1,
+            "maxStars": 2,
+            "sort": "newest",
+            "painTagFilter": "crash_bug",
+            "country": "us",
+            "lang": "en",
+            "onlyNewReviews": False,
+            "includeAppDetails": True,
+            "maxReviews": 50,
+        },
+    },
 ]
 
 # 按 MCP 工具映射首个旗舰 Public Task，同时按任务 ID 建立索引以便精准引用
@@ -348,7 +519,7 @@ for _task_item in PUBLIC_TASKS_SPEC:
     _TOOL_TO_TASK.setdefault(_task_item["mcpTool"], _task_item)
     _TASK_BY_ID[_task_item["id"]] = _task_item
 
-# 暴露给 MCP 客户端与自省扫描器的六大工具及完整安全注解
+# 暴露给 MCP 客户端与自省扫描器的八大工具及完整安全注解
 TOOLS_SPEC: list[dict[str, Any]] = [
     {
         "name": "search_ats_jobs",
@@ -981,9 +1152,245 @@ TOOLS_SPEC: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "monitor_google_ads_transparency",
+        "description": (
+            "Monitor public Google Ads Transparency Center creatives (Search TEXT, Display IMAGE, and YouTube VIDEO) "
+            "via pure-HTTP RPC (256 MB RAM, zero headless browsers). Query by single domain, multi-domain batch, "
+            "advertiserName, or AR... advertiserIds across global or 27 EU DSA regions — with cross-run onlyNewAds "
+            "deduplication (Named KVS 'seen_creatives'), optional EU DSA impression ranges (includeCreativeDetails), "
+            "and optional 64KB direct HTTP landing-page UTM & pixel enrichment ($0.95->0.65/1K + $0.002 start + $0.001 landing)."
+        ),
+        "annotations": {
+            "title": "Monitor Google Ads Transparency Creatives & Landing Pages",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "domain": {
+                    "type": "string",
+                    "description": "Primary advertiser website domain to query (e.g. 'shopify.com', 'nike.com', 'hubspot.com'). Leave empty if using 'domains', 'advertiserName', or 'advertiserIds'. Defaults to 'shopify.com' when all target fields are empty.",
+                    "default": "",
+                },
+                "domains": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Multiple domains to track in one run (e.g. ['shopify.com', 'nike.com']). Multi-target batching (>1 target) is capped to a 3-ad preview on the Free Apify tier; paid plans unlock full multi-domain monitoring.",
+                    "default": [],
+                },
+                "advertiserName": {
+                    "type": "string",
+                    "description": "Search Google Ads Transparency verified advertisers by legal or brand name (e.g. 'Shopify Inc.', 'Nike'). Automatically resolves matching AR advertiser IDs via SearchSuggestions.",
+                    "default": "",
+                },
+                "advertiserIds": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Exact Google Ads Transparency Advertiser IDs matching ^AR\\d{20}$ (e.g. ['AR01625195283841286145']).",
+                    "default": [],
+                },
+                "region": {
+                    "type": "string",
+                    "enum": [
+                        "ALL",
+                        "US",
+                        "GB",
+                        "CA",
+                        "AU",
+                        "DE",
+                        "FR",
+                        "NL",
+                        "ES",
+                        "IT",
+                        "BE",
+                        "SE",
+                        "PL",
+                        "AT",
+                        "IE",
+                        "CH",
+                        "JP",
+                        "SG",
+                        "IN",
+                        "BR",
+                        "MX",
+                    ],
+                    "description": "Two-letter ISO country code (e.g. 'US', 'GB', 'DE', 'FR', 'CA', 'AU', 'NL', 'ES', 'IT', 'JP') or 'ALL' for global ads. EU countries expose DSA impression ranges when details are enabled.",
+                    "default": "ALL",
+                },
+                "format": {
+                    "type": "string",
+                    "enum": ["ALL", "TEXT", "IMAGE", "VIDEO"],
+                    "description": "Filter ads by Google Ads creative format: ALL, TEXT (Search), IMAGE (Display), or VIDEO (YouTube / Demand Gen).",
+                    "default": "ALL",
+                },
+                "daysBack": {
+                    "type": "integer",
+                    "description": "Limit creatives to ads shown within the last N UTC days (e.g. 7, 30, 90). Set 0 to return all available creatives regardless of date.",
+                    "minimum": 0,
+                    "maximum": 3650,
+                    "default": 0,
+                },
+                "onlyNewAds": {
+                    "type": "boolean",
+                    "description": "Persist seen Creative IDs in Apify Named Key-Value Store ('seen_creatives') across scheduled runs and emit only newly launched ads with isNewAd=true. Capped to 3 preview ads on the Free Apify tier.",
+                    "default": False,
+                },
+                "monitorName": {
+                    "type": "string",
+                    "description": "Separate deduplication bucket inside the 'seen_creatives' Key-Value Store for independent competitor monitors or client alerts.",
+                    "default": "default",
+                },
+                "includeCreativeDetails": {
+                    "type": "boolean",
+                    "description": "Optional extra lookup per creative to attach additional preview variants, EU DSA regional impression ranges, and targeting disclosure flags. Increases RPC volume and is capped to 3 preview ads on the Free tier.",
+                    "default": False,
+                },
+                "enrichLandingPages": {
+                    "type": "boolean",
+                    "description": "OFF by default. When enabled, performs direct HTTP-only streaming reads (strictly capped at 64KB or </head>, zero residential proxy, gracefully marking WAF/CAPTCHA pages as 'waf_blocked') to extract final redirect URL, UTM parameters, <title>, and ad pixel tags. Billed separately as 'landing-page-enriched' ($0.001/page) and capped to 3 preview ads on the Free tier.",
+                    "default": False,
+                },
+                "maxResults": {
+                    "type": "integer",
+                    "description": "Maximum total ad creatives delivered in this run (up to 10,000 on paid Apify plans). Free Apify tier is capped at 25 ads for basic single-target runs, or 3 ads when premium features are enabled.",
+                    "minimum": 1,
+                    "maximum": 10000,
+                    "default": 50,
+                },
+                "maxTotalBytes": {
+                    "type": "integer",
+                    "description": "Hard bandwidth safeguard per run (default 8 MB = 8,388,608 bytes) across RPC and optional landing-page reads to guarantee predictable, ultra-low cost.",
+                    "minimum": 65536,
+                    "maximum": 104857600,
+                    "default": 8388608,
+                },
+                "proxyConfiguration": {
+                    "type": "object",
+                    "description": "Optional Apify Proxy settings applied strictly to tiny Google Ads Transparency RPC JSON calls (~358 bytes/ad). Landing-page enrichment is hardcoded direct HTTP only and never routes through any proxy.",
+                    "default": {"useApifyProxy": False},
+                },
+            },
+        },
+    },
+    {
+        "name": "monitor_app_store_reviews",
+        "description": (
+            "Extract and monitor structured user reviews from both Google Play Store and Apple App Store via pure HTTP "
+            "(256 MB RAM, zero headless browsers) with auto-detected store IDs/URLs, unified Android + iOS output schema, "
+            "7 zero-LLM multilingual pain-point tags (crash_bug, billing_subscription, login_auth, performance_lag, "
+            "ads_spam, missing_feature, customer_support), version crash regression summaries, and cross-run "
+            "onlyNewReviews deduplication ($0.30/1K + $0.003 start + $0.002 app detail)."
+        ),
+        "annotations": {
+            "title": "Monitor Google Play & Apple App Store Reviews & Churn Pain",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "apps": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Paste one or more Google Play package names (e.g. 'com.spotify.music'), Apple App Store numeric IDs (e.g. '324684580'), or full store URLs ('https://play.google.com/store/apps/details?id=...', 'https://apps.apple.com/us/app/.../id324684580'). Store platform is auto-detected. Free Apify tier allows 1 app (up to 30 reviews); paid plans unlock multi-app competitor comparison.",
+                    "default": ["com.spotify.music"],
+                },
+                "maxReviews": {
+                    "type": "integer",
+                    "description": "Maximum total reviews to output across all target apps in this run (up to 10,000 on paid Apify plans; free Apify tier supports up to 30 basic reviews for 1 app, or up to 3 preview items when testing premium modes).",
+                    "minimum": 1,
+                    "maximum": 10000,
+                    "default": 100,
+                },
+                "maxReviewsPerApp": {
+                    "type": "integer",
+                    "description": "Maximum matching reviews to extract per app. Apple App Store public RSS supports up to 500 recent reviews per country/sort.",
+                    "minimum": 1,
+                    "maximum": 5000,
+                    "default": 100,
+                },
+                "sort": {
+                    "type": "string",
+                    "enum": ["newest", "relevant", "rating"],
+                    "description": "How reviews are ordered before extraction. On Apple App Store, 'newest' maps to mostrecent and 'relevant'/'rating' map to mosthelpful.",
+                    "default": "newest",
+                },
+                "minStars": {
+                    "type": "integer",
+                    "description": "Lowest star rating to include (1 = 1-star reviews).",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "default": 1,
+                },
+                "maxStars": {
+                    "type": "integer",
+                    "description": "Highest star rating to include. Set to 3 to monitor 1-3 star complaints and crash spikes, or 5 to extract all ratings.",
+                    "minimum": 1,
+                    "maximum": 5,
+                    "default": 5,
+                },
+                "country": {
+                    "type": "string",
+                    "description": "Two-letter country code for Google Play (gl) and Apple App Store storefront (e.g. 'us', 'gb', 'de', 'jp', 'br', 'kr', 'cn').",
+                    "default": "us",
+                },
+                "lang": {
+                    "type": "string",
+                    "description": "Two-letter language code for Google Play reviews (e.g. 'en', 'zh', 'ja', 'ko', 'es', 'pt', 'de', 'fr').",
+                    "default": "en",
+                },
+                "onlyNewReviews": {
+                    "type": "boolean",
+                    "description": "Premium monitoring feature: tracks seen review IDs in a named Apify Key-Value Store across scheduled runs and outputs only newly posted reviews. Ideal for daily competitor 1-3 star alert pipelines. Paid Apify plan unlocks full incremental volume (free tier capped at 3 preview items).",
+                    "default": False,
+                },
+                "dedupStoreName": {
+                    "type": "string",
+                    "description": "Apify named Key-Value Store where seen review IDs are persisted across runs when onlyNewReviews is enabled.",
+                    "default": "noctua-mobile-reviews-state",
+                },
+                "monitorKey": {
+                    "type": "string",
+                    "description": "Optional namespace key inside the named Key-Value Store so multiple schedules or teams can maintain separate deduplication history.",
+                    "default": "default",
+                },
+                "painTagFilter": {
+                    "type": "string",
+                    "enum": [
+                        "any",
+                        "crash_bug",
+                        "billing_subscription",
+                        "login_auth",
+                        "performance_lag",
+                        "ads_spam",
+                        "missing_feature",
+                        "customer_support",
+                    ],
+                    "description": "Optional deterministic multilingual pain-point filter (zero LLM surcharge).",
+                    "default": "any",
+                },
+                "keyword": {
+                    "type": "string",
+                    "description": "Optional case-insensitive substring filter applied across review title and text (e.g. 'crash', 'refund', 'update').",
+                    "default": "",
+                },
+                "includeAppDetails": {
+                    "type": "boolean",
+                    "description": "Fetches public app metadata via Google Play details page / Apple iTunes Lookup API before collecting reviews.",
+                    "default": True,
+                },
+            },
+        },
+    },
 ]
 
-# 内置六大高价值 GTM 工作流提示词模板（覆盖全部 6 艘云端引擎与核心 Public Task 场景）
+# 内置八大高价值 GTM 与竞品监控工作流提示词模板（覆盖全部 8 艘云端引擎与核心 Public Task 场景）
 PROMPTS_SPEC: list[dict[str, Any]] = [
     {
         "name": "competitor-churn-displacement",
@@ -1062,27 +1469,69 @@ PROMPTS_SPEC: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "name": "audit_competitor_google_ads",
+        "description": "Audit newly launched Google Search, Display, and YouTube ads for one or more competitor domains with optional EU DSA impression ranges and direct 64KB landing-page UTM/pixel enrichment.",
+        "arguments": [
+            {
+                "name": "domains",
+                "description": "Comma-separated competitor domains (e.g. 'shopify.com,nike.com')",
+                "required": True,
+            },
+            {
+                "name": "region",
+                "description": "Two-letter region code or 'ALL' (default: 'US'; EU codes like 'DE'/'FR' expose DSA metrics)",
+                "required": False,
+            },
+            {
+                "name": "enrich_landing_pages",
+                "description": "Set 'true' to run direct 64KB landing-page UTM & pixel audit (default: 'false')",
+                "required": False,
+            },
+        ],
+    },
+    {
+        "name": "triage_app_store_churn_reviews",
+        "description": "Triage fresh 1-3 star reviews across Google Play and Apple App Store, group complaints by multilingual painTags, and flag version crash regressions.",
+        "arguments": [
+            {
+                "name": "apps",
+                "description": "Comma-separated Google Play package names, Apple numeric IDs, or store URLs (e.g. 'com.spotify.music,324684580')",
+                "required": True,
+            },
+            {
+                "name": "country",
+                "description": "Two-letter ISO storefront country code (default: 'us')",
+                "required": False,
+            },
+            {
+                "name": "pain_tag",
+                "description": "Optional pain tag focus (e.g. 'any', 'crash_bug', 'billing_subscription'; default: 'any')",
+                "required": False,
+            },
+        ],
+    },
 ]
 
-# 暴露给 MCP 客户端的自省资源目录（含完整 6 舰概览与 14 个 Public Task 预设模板）
+# 暴露给 MCP 客户端的自省资源目录（含完整 8 舰概览与 22 个 Public Task 预设模板）
 RESOURCES_SPEC: list[dict[str, Any]] = [
     {
         "uri": "noctua://catalog/overview",
-        "name": "Noctua Data B2B Actor Suite Overview (v2.1 — 6 Engines)",
-        "description": "Capabilities, built-in index coverage, pricing tiers, ecosystem links, and Public Task landing pages for all 6 Noctua Data MCP tools.",
+        "name": "Noctua Data B2B Actor Suite Overview (v2.2 — 8 Engines)",
+        "description": "Capabilities, built-in index coverage, pricing tiers, ecosystem links, and Public Task landing pages for all 8 Noctua Data MCP tools.",
         "mimeType": "application/json",
     },
     {
         "uri": "noctua://catalog/public-tasks",
-        "name": "Noctua Data 14 Pre-Configured Public Task Templates",
-        "description": "Ready-to-run Apify Public Task IDs across all 6 Noctua engines (10 core fleet presets + 4 SEC EDGAR & Y Combinator presets), Store landing URLs, sync API endpoints, and recommended JSON payloads.",
+        "name": "Noctua Data 22 Pre-Configured Public Task Templates",
+        "description": "Ready-to-run Apify Public Task IDs across all 8 Noctua engines (14 legacy GTM presets + 8 Google Ads Transparency & Dual App Store Reviews presets), Store landing URLs, sync API endpoints, and recommended JSON payloads.",
         "mimeType": "application/json",
     },
 ]
 
 
 def _build_overview_catalog() -> dict[str, Any]:
-    """构造 `noctua://catalog/overview` 资源的结构化 JSON 概览（含六舰能力与生态互链）。"""
+    """构造 `noctua://catalog/overview` 资源的结构化 JSON 概览（含八舰能力与生态互链）。"""
     return {
         "provider": "Noctua Data",
         "serverVersion": SERVER_VERSION,
@@ -1131,6 +1580,20 @@ def _build_overview_catalog() -> dict[str, Any]:
                 "coverage": "6,400+ daily-synced Y Combinator startups with polite public website email, social, ATS board & tech stack enrichment",
                 "pricingUsdPer1K": 2.00,
                 "publicTaskUrl": _TOOL_TO_TASK["search_yc_startups"]["taskUrl"],
+            },
+            {
+                "tool": "monitor_google_ads_transparency",
+                "actor": "kkhome/google-ads-transparency-scraper",
+                "coverage": "Pure-HTTP Google Ads Transparency Center creatives (Search TEXT, Display IMAGE, YouTube VIDEO), EU DSA impressions, cross-run onlyNewAds & 64KB landing-page UTM/pixel audit",
+                "pricingUsdPer1K": 0.95,
+                "publicTaskUrl": _TOOL_TO_TASK["monitor_google_ads_transparency"]["taskUrl"],
+            },
+            {
+                "tool": "monitor_app_store_reviews",
+                "actor": "kkhome/google-play-reviews-scraper",
+                "coverage": "Dual-store Google Play & Apple App Store reviews via pure HTTP with 7 zero-LLM multilingual painTags, version crash regression summaries & cross-run onlyNewReviews",
+                "pricingUsdPer1K": 0.30,
+                "publicTaskUrl": _TOOL_TO_TASK["monitor_app_store_reviews"]["taskUrl"],
             },
         ],
     }
@@ -1307,6 +1770,51 @@ def handle_rpc_request(msg: dict[str, Any]) -> dict[str, Any] | None:
                 f"minTeamSize=5, enrichWebsiteAndContacts=true{extra_clause}, maxResults=25, and build an "
                 f"outreach-ready summary with company one-liner, team size, verified business emails, "
                 f"ATS hiring board URL, LinkedIn/GitHub, and detected B2B tech stack signals. "
+                f"Reference Public Task template: {task_url}"
+            )
+        elif p_name == "audit_competitor_google_ads":
+            raw_domains = str(p_args.get("domains") or "shopify.com").strip()
+            domain_list = [d.strip() for d in raw_domains.split(",") if d.strip()] or ["shopify.com"]
+            region = str(p_args.get("region") or "US").strip().upper()
+            enrich_raw = str(p_args.get("enrich_landing_pages") or "false").strip().lower()
+            enrich_flag = enrich_raw in ("1", "true", "yes", "on")
+            eu_codes = {"DE", "FR", "NL", "ES", "IT", "BE", "SE", "PL", "AT", "IE"}
+            include_details = region in eu_codes
+            task_key = (
+                "google-ads-landing-page-utm-audit"
+                if enrich_flag
+                else "google-ads-eu-dsa-monitor"
+                if include_details
+                else "google-ads-transparency-by-domain"
+            )
+            task_url = _TASK_BY_ID[task_key]["taskUrl"]
+            text = (
+                f"Use monitor_google_ads_transparency with domains={domain_list}, region='{region}', "
+                f"format='ALL', onlyNewAds=true, includeCreativeDetails={str(include_details).lower()}, "
+                f"enrichLandingPages={str(enrich_flag).lower()}, maxResults=50. Group results by advertiser "
+                f"and creative format (TEXT/IMAGE/VIDEO), highlight newly launched creatives (isNewAd=true), "
+                f"EU DSA impression ranges when available, and landing-page UTM/pixel tags. "
+                f"Reference Public Task template: {task_url}"
+            )
+        elif p_name == "triage_app_store_churn_reviews":
+            raw_apps = str(p_args.get("apps") or "com.spotify.music,324684580").strip()
+            app_list = [a.strip() for a in raw_apps.split(",") if a.strip()] or ["com.spotify.music", "324684580"]
+            country = str(p_args.get("country") or "us").strip().lower()
+            pain_tag = str(p_args.get("pain_tag") or "any").strip().lower()
+            task_key = (
+                "app-version-crash-regression-monitor"
+                if pain_tag == "crash_bug"
+                else "ios-android-dual-store-pain-tracker"
+                if len(app_list) > 1
+                else "google-play-1-to-3-star-churn-monitor"
+            )
+            task_url = _TASK_BY_ID[task_key]["taskUrl"]
+            text = (
+                f"Use monitor_app_store_reviews with apps={app_list}, minStars=1, maxStars=3, sort='newest', "
+                f"country='{country}', painTagFilter='{pain_tag}', onlyNewReviews=true, includeAppDetails=true, "
+                f"maxReviews=100. Break down complaint volume across Google Play vs Apple App Store, rank top "
+                f"painTags (crash_bug, billing_subscription, login_auth, performance_lag), and flag any appVersion "
+                f"showing crash regression spikes with representative user quotes. "
                 f"Reference Public Task template: {task_url}"
             )
         else:

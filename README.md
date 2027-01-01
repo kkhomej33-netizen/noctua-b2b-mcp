@@ -1,20 +1,24 @@
-# Noctua B2B Data & GTM MCP Server (v2.1)
+# Noctua B2B Data & GTM MCP Server (v2.2)
 
 [![noctua-b2b-mcp MCP server](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp)
 [![M8ven Score](https://m8ven.ai/badge/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?v=f165697ca7aa681d53beed96cf5bb98b)](https://m8ven.ai/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?s=readme)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Official zero-dependency Model Context Protocol (MCP) server for **[Noctua Data](https://apify.com/kkhome)** — exposing **6 lightweight, browserless B2B intelligence & lead-enrichment engines**, **6 GTM workflow prompts**, and **14 pre-configured Public Task presets** for **Claude Desktop**, **Claude Code**, **Cursor**, **Antigravity**, **Glama**, **Clay**, and **n8n** workflows.
+<!-- APIFY_AFFILIATE_ANCHOR: append ?fpr=YOUR_ID to Apify links once Wise affiliate is active -->
 
-All cloud extraction engines execute on minimal **256 MB** serverless containers via official public APIs and clean SSR parsing, keeping platform compute overhead near **$0.00** with built-in cross-run deduplication.
+Official zero-dependency Model Context Protocol (MCP) server for **[Noctua Data](https://apify.com/kkhome)** — exposing **8 lightweight, browserless B2B intelligence & competitive monitoring engines**, **8 GTM/monitoring workflow prompts**, and **22 pre-configured Public Task presets** for **Claude Desktop**, **Claude Code**, **Cursor**, **Antigravity**, **Glama**, **Clay**, and **n8n** workflows.
+
+All cloud extraction engines execute on minimal **256 MB** serverless containers via official public APIs and clean SSR/RPC parsing, keeping platform compute overhead near **$0.00** with built-in cross-run deduplication.
 
 ---
 
-## Exposed MCP Tools (v2.1 — 6 Live B2B Engines)
+## Exposed MCP Tools (v2.2 — 8 Live B2B & Competitive Monitoring Engines)
 
 | MCP Tool | Underlying Cloud Engine | Built-In Verified Coverage | All-Inclusive PPE Rate |
 | :--- | :--- | :--- | :--- |
+| **`monitor_google_ads_transparency`** *(New in v2.2)* | [`kkhome/google-ads-transparency-scraper`](https://apify.com/kkhome/google-ads-transparency-scraper) | **Pure-HTTP Google Ads Transparency Center**: Search `TEXT`, Display `IMAGE`, and YouTube `VIDEO` ads by domain, batch domains, advertiser name, or `AR...` IDs across global + 27 EU DSA regions — with cross-run `onlyNewAds` KVS deduplication, EU DSA impression ranges & optional 64KB direct landing-page UTM/pixel audit | **$0.95 -> $0.65 / 1,000 ads** (`+$0.002` start, optional `+$0.001` landing) |
+| **`monitor_app_store_reviews`** *(New in v2.2)* | [`kkhome/google-play-reviews-scraper`](https://apify.com/kkhome/google-play-reviews-scraper) | **Dual-Store Google Play & Apple App Store Engine**: auto-detects Android package names, Apple numeric IDs, and store URLs into one unified schema with 7 zero-LLM multilingual `painTags`, version crash regression tracking & cross-run `onlyNewReviews` deduplication | **$0.30 / 1,000 reviews** (`+$0.003` start, `+$0.002` app detail) |
 | **`discover_ecommerce_store_leads`** *(Upgraded v2.0)* | [`kkhome/store-tech-leads`](https://apify.com/kkhome/store-tech-leads) | **68,100+ Active Stores** (`53,259` Shopify + `14,854` custom-domain WooCommerce) + live web niche search, Web Pixels 2.0 sandbox decoding, verified emails (incl. Cloudflare decode), 85+ SaaS apps, `isShopifyPlus` & monthly SaaS tech spend (`$/mo`) | **$2.00 / 1,000 stores** |
 | **`search_sec_edgar_funding`** *(New in v2.1)* | [`kkhome/sec-edgar-funding-leads`](https://apify.com/kkhome/sec-edgar-funding-leads) | **Dual-Mode Official SEC EDGAR Engine**: (`form_d_leads`) newly funded US startups from live SEC Form D XML with offering amounts, executives, 506(b)/506(c), operating-startup filter & polite website/email enrichment; (`company_filings`) `10-K`, `10-Q`, `8-K`, `S-1` filings + normalized XBRL Revenue, Net Income & Cash | **$1.50 / 1,000 filings** |
 | **`search_yc_startups`** *(New in v2.1)* | [`kkhome/yc-startup-founder-leads`](https://apify.com/kkhome/yc-startup-founder-leads) | **6,400+ Daily-Synced Y Combinator Startups** filterable by batch (`W27`, `F26`, `S26`, `W26`), industry, tags, hiring status, Top Companies, team size & region + built-in polite HTTP enrichment for verified public business emails, LinkedIn/X/GitHub, ATS hiring boards (Ashby/Greenhouse/Lever/Workable/Workday) & 35+ tech signals | **$2.00 / 1,000 companies** |
@@ -24,9 +28,22 @@ All cloud extraction engines execute on minimal **256 MB** serverless containers
 
 ---
 
-## 14 Pre-Configured One-Click Public Tasks (All Live on Apify Store)
+## 22 Pre-Configured One-Click Public Tasks (All Live on Apify Store)
 
 Test live sample output in one click in your browser or trigger directly via MCP Prompts (`prompts/list`) & MCP Resources (`noctua://catalog/public-tasks` / [`mcp/public_tasks.json`](mcp/public_tasks.json)):
+
+### New Competitive Ads & Mobile App Reviews Landing Pages (8 Public Tasks — v2.2)
+
+| Public Task Preset | MCP Tool | Task ID | One-Click Store Landing Page |
+| :--- | :--- | :--- | :--- |
+| **Google Ads Transparency Creatives by Domain (Search, Display & Video)** | `monitor_google_ads_transparency` | `LJrK34ihSRP4vanee` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-transparency-by-domain) |
+| **Google & YouTube Competitor Video Ads Tracker** | `monitor_google_ads_transparency` | `M5W1Yqc1eBkfUCd0E` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-competitor-video-ads) |
+| **EU DSA Google Ads Impression Ranges & Compliance Monitor** | `monitor_google_ads_transparency` | `03KG4lhBHjAr6US9l` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-eu-dsa-monitor) |
+| **Google Ads Landing-Page UTM & Ad Pixel Audit (Direct 64KB)** | `monitor_google_ads_transparency` | `fPE2gZDREhTiUbjEw` | [Run Public Task](https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-landing-page-utm-audit) |
+| **Google Play 1-3 Star Churn & Complaint Monitor** | `monitor_app_store_reviews` | `GsoQuPyvJzrVSVoDl` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/google-play-1-to-3-star-churn-monitor) |
+| **Apple App Store Competitor Negative Reviews Extractor** | `monitor_app_store_reviews` | `JG6D9qG0VCrRzFr8k` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/apple-app-store-competitor-reviews) |
+| **iOS & Android Dual-Store Unified Pain-Tag Tracker** | `monitor_app_store_reviews` | `mTlVacnNV8Uep6T9T` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/ios-android-dual-store-pain-tracker) |
+| **Mobile App Version Crash Regression Monitor (1-2 Star)** | `monitor_app_store_reviews` | `Gb95CWE9iOrreyQwn` | [Run Public Task](https://apify.com/kkhome/google-play-reviews-scraper/app-version-crash-regression-monitor) |
 
 ### Core 4-Fleet Published Landing Pages (10 Public Tasks)
 
@@ -118,7 +135,7 @@ See [`mcp/claude_desktop_config.json`](mcp/claude_desktop_config.json):
         "-y",
         "@apify/actors-mcp-server",
         "--actors",
-        "kkhome/unified-ats-jobs,kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads"
+        "kkhome/unified-ats-jobs,kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads,kkhome/google-ads-transparency-scraper,kkhome/google-play-reviews-scraper"
       ],
       "env": {
         "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>"
@@ -137,10 +154,16 @@ Pair this MCP server with our free live benchmark portal, zero-dependency local 
 - **Free Live Open Commerce & Hiring Data Index**: [Noctua Open Index (`noctua-open-index`)](https://kkhomej33-netizen.github.io/noctua-open-index/) — real-time interactive benchmarks across **68,113 active Shopify & WooCommerce storefronts** and **4,064+ ATS employers / 780K+ jobs** (plus machine-readable `llms.txt` for AI agents).
 - **Zero-Dependency Open-Source CLI (`noctua-ecom-cli`)**: [github.com/kkhomej33-netizen/noctua-ecom-cli](https://github.com/kkhomej33-netizen/noctua-ecom-cli) — inspect any Shopify or WooCommerce store's tech stack, Web Pixels 2.0, monthly SaaS spend, and contact emails locally for **$0 without an API token** (`ecom-tech inspect beardbrand.com --json`), complete with an Agent `SKILL.md`.
 - **Production n8n & Make.com GTM Blueprints**: [github.com/kkhomej33-netizen/noctua-automation-blueprints](https://github.com/kkhomej33-netizen/noctua-automation-blueprints) — copy-paste recurring Clay, n8n, and Make.com automation templates with cross-run deduplication built in.
+- **Zero-Server MIT Daily Monitoring GitHub Actions**:
+  - [`google-ads-competitor-slack-alerts`](https://github.com/kkhomej33-netizen/google-ads-competitor-slack-alerts) — daily competitor Google Ads alerts to Slack, Discord, Feishu, and DingTalk using `onlyNewAds: true`.
+  - [`app-store-churn-radar`](https://github.com/kkhomej33-netizen/app-store-churn-radar) — daily Android + iOS 1-3 star churn & version crash regression alerts to Slack, Discord, Feishu, and DingTalk using `onlyNewReviews: true`.
 
 ---
 
 ## Example Agent Prompts
+
+- *"Audit newly launched Google Search, Display, and YouTube ads for `shopify.com` and `nike.com` in the US with `onlyNewAds=true`, and run a 64KB direct landing-page UTM & pixel check on the text creatives."*
+- *"Triage fresh 1-3 star reviews for `com.spotify.music` (Google Play) and `324684580` (Apple App Store), rank the top multilingual `painTags`, and flag any `appVersion` experiencing a `crash_bug` spike."*
 
 - *"Pull newly funded US operating startups raising $1M-$50M from live SEC Form D filings (excluding pooled funds), enrich their public websites and contact emails, and rank by offering amount."*
 - *"Fetch the latest 10-K, 10-Q, and 8-K SEC filings plus normalized XBRL Revenue, Net Income, and Cash metrics for NVDA, AAPL, and MSFT."*
@@ -154,6 +177,8 @@ Pair this MCP server with our free live benchmark portal, zero-dependency local 
 
 ## Clay / n8n / Make HTTP API Endpoints
 
+- **Google Ads Transparency Monitor**: `POST https://api.apify.com/v2/acts/kkhome~google-ads-transparency-scraper/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`
+- **Google Play & Apple App Store Churn Reviews**: `POST https://api.apify.com/v2/acts/kkhome~google-play-reviews-scraper/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`
 - **Ecommerce Store Leads (68.1K+ Stores)**: `POST https://api.apify.com/v2/acts/kkhome~store-tech-leads/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`
 - **SEC EDGAR Form D & XBRL Filings**: `POST https://api.apify.com/v2/acts/kkhome~sec-edgar-funding-leads/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`
 - **Y Combinator Startup Leads & ATS Signals**: `POST https://api.apify.com/v2/acts/kkhome~yc-startup-founder-leads/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`

@@ -298,5 +298,172 @@
       "skipPreviousCompanies": false,
       "maxResults": 50
     }
+  },
+  {
+    "id": "google-ads-transparency-by-domain",
+    "title": "Google Ads Transparency Creatives by Domain (Search, Display & Video)",
+    "mcpTool": "monitor_google_ads_transparency",
+    "actor": "kkhome/google-ads-transparency-scraper",
+    "taskId": "LJrK34ihSRP4vanee",
+    "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-transparency-by-domain",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/LJrK34ihSRP4vanee/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.95,
+    "recommendedPayload": {
+      "domain": "shopify.com",
+      "region": "US",
+      "format": "ALL",
+      "onlyNewAds": false,
+      "includeCreativeDetails": false,
+      "enrichLandingPages": false,
+      "maxResults": 25
+    }
+  },
+  {
+    "id": "google-ads-competitor-video-ads",
+    "title": "Google & YouTube Competitor Video Ads Tracker",
+    "mcpTool": "monitor_google_ads_transparency",
+    "actor": "kkhome/google-ads-transparency-scraper",
+    "taskId": "M5W1Yqc1eBkfUCd0E",
+    "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-competitor-video-ads",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/M5W1Yqc1eBkfUCd0E/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.95,
+    "recommendedPayload": {
+      "domain": "shopify.com",
+      "region": "US",
+      "format": "VIDEO",
+      "daysBack": 30,
+      "onlyNewAds": false,
+      "maxResults": 25
+    }
+  },
+  {
+    "id": "google-ads-eu-dsa-monitor",
+    "title": "EU DSA Google Ads Impression Ranges & Compliance Monitor",
+    "mcpTool": "monitor_google_ads_transparency",
+    "actor": "kkhome/google-ads-transparency-scraper",
+    "taskId": "03KG4lhBHjAr6US9l",
+    "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-eu-dsa-monitor",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/03KG4lhBHjAr6US9l/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.95,
+    "recommendedPayload": {
+      "domain": "shopify.com",
+      "region": "DE",
+      "format": "ALL",
+      "includeCreativeDetails": true,
+      "onlyNewAds": false,
+      "maxResults": 25
+    }
+  },
+  {
+    "id": "google-ads-landing-page-utm-audit",
+    "title": "Google Ads Landing-Page UTM & Ad Pixel Audit (Direct 64KB)",
+    "mcpTool": "monitor_google_ads_transparency",
+    "actor": "kkhome/google-ads-transparency-scraper",
+    "taskId": "fPE2gZDREhTiUbjEw",
+    "storeUrl": "https://apify.com/kkhome/google-ads-transparency-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-landing-page-utm-audit",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/fPE2gZDREhTiUbjEw/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.95,
+    "recommendedPayload": {
+      "domain": "shopify.com",
+      "region": "US",
+      "format": "TEXT",
+      "enrichLandingPages": true,
+      "onlyNewAds": false,
+      "maxResults": 25
+    }
+  },
+  {
+    "id": "google-play-1-to-3-star-churn-monitor",
+    "title": "Google Play 1-3 Star Churn & Complaint Monitor",
+    "mcpTool": "monitor_app_store_reviews",
+    "actor": "kkhome/google-play-reviews-scraper",
+    "taskId": "GsoQuPyvJzrVSVoDl",
+    "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/google-play-1-to-3-star-churn-monitor",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/GsoQuPyvJzrVSVoDl/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.3,
+    "recommendedPayload": {
+      "apps": ["com.spotify.music"],
+      "minStars": 1,
+      "maxStars": 3,
+      "sort": "newest",
+      "country": "us",
+      "lang": "en",
+      "onlyNewReviews": false,
+      "includeAppDetails": true,
+      "maxReviews": 30
+    }
+  },
+  {
+    "id": "apple-app-store-competitor-reviews",
+    "title": "Apple App Store Competitor Negative Reviews Extractor",
+    "mcpTool": "monitor_app_store_reviews",
+    "actor": "kkhome/google-play-reviews-scraper",
+    "taskId": "JG6D9qG0VCrRzFr8k",
+    "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/apple-app-store-competitor-reviews",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/JG6D9qG0VCrRzFr8k/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.3,
+    "recommendedPayload": {
+      "apps": ["324684580"],
+      "minStars": 1,
+      "maxStars": 3,
+      "sort": "newest",
+      "country": "us",
+      "lang": "en",
+      "onlyNewReviews": false,
+      "includeAppDetails": true,
+      "maxReviews": 30
+    }
+  },
+  {
+    "id": "ios-android-dual-store-pain-tracker",
+    "title": "iOS & Android Dual-Store Unified Pain-Tag Tracker",
+    "mcpTool": "monitor_app_store_reviews",
+    "actor": "kkhome/google-play-reviews-scraper",
+    "taskId": "mTlVacnNV8Uep6T9T",
+    "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/ios-android-dual-store-pain-tracker",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/mTlVacnNV8Uep6T9T/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.3,
+    "recommendedPayload": {
+      "apps": ["com.spotify.music", "324684580"],
+      "minStars": 1,
+      "maxStars": 3,
+      "sort": "newest",
+      "country": "us",
+      "lang": "en",
+      "onlyNewReviews": true,
+      "monitorKey": "dual-store-pain-tracker",
+      "includeAppDetails": true,
+      "maxReviews": 100
+    }
+  },
+  {
+    "id": "app-version-crash-regression-monitor",
+    "title": "Mobile App Version Crash Regression Monitor (1-2 Star)",
+    "mcpTool": "monitor_app_store_reviews",
+    "actor": "kkhome/google-play-reviews-scraper",
+    "taskId": "Gb95CWE9iOrreyQwn",
+    "storeUrl": "https://apify.com/kkhome/google-play-reviews-scraper",
+    "taskUrl": "https://apify.com/kkhome/google-play-reviews-scraper/app-version-crash-regression-monitor",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/Gb95CWE9iOrreyQwn/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.3,
+    "recommendedPayload": {
+      "apps": ["com.spotify.music"],
+      "minStars": 1,
+      "maxStars": 2,
+      "sort": "newest",
+      "painTagFilter": "crash_bug",
+      "country": "us",
+      "lang": "en",
+      "onlyNewReviews": false,
+      "includeAppDetails": true,
+      "maxReviews": 50
+    }
   }
 ]

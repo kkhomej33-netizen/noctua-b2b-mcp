@@ -1,4 +1,4 @@
-"""Noctua B2B MCP Server v2.1.0 全链路协议、六舰工具与 Schema 精确校验测试套件。"""
+"""Noctua B2B MCP Server v2.2.0 全链路协议、八舰工具、22 个 Public Task 与 Schema 精确校验测试套件。"""
 
 from __future__ import annotations
 
@@ -20,15 +20,20 @@ REPO_ROOT = ROOT_DIR.parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
-import server  # noqa: E402
+import server  # 动态路径加载本地 MCP 服务端模块
 
-EXPECTED_TOOLS = {
+LEGACY_SIX_TOOLS = {
     "search_ats_jobs",
     "discover_ecommerce_store_leads",
     "extract_app_reviews_and_churn_leads",
     "search_workday_jobs",
     "search_sec_edgar_funding",
     "search_yc_startups",
+}
+
+EXPECTED_TOOLS = LEGACY_SIX_TOOLS | {
+    "monitor_google_ads_transparency",
+    "monitor_app_store_reviews",
 }
 
 EXPECTED_PROMPTS = {
@@ -38,9 +43,12 @@ EXPECTED_PROMPTS = {
     "multi-ats-ai-hiring-signals",
     "sec-form-d-funding-radar",
     "yc-hiring-startups-outbound",
+    "audit_competitor_google_ads",
+    "triage_app_store_churn_reviews",
 }
 
 EXPECTED_PUBLIC_TASK_IDS = {
+    # 旧 6 舰 14 个 Public Tasks（严格向后兼容）
     "yxkgu8aDOlY6gXaKd",
     "wJvPMNDc8Ncijaaea",
     "CpUByk7LXEMkkZKy6",
@@ -55,11 +63,20 @@ EXPECTED_PUBLIC_TASK_IDS = {
     "wA35NC9DNszANfB0R",
     "CMIO9N4LDO5y97JWn",
     "qsdg44hytsyiAQbHu",
+    # 双新舰 8 个 Public Tasks（v2.2 纯增量追加）
+    "LJrK34ihSRP4vanee",
+    "M5W1Yqc1eBkfUCd0E",
+    "03KG4lhBHjAr6US9l",
+    "fPE2gZDREhTiUbjEw",
+    "GsoQuPyvJzrVSVoDl",
+    "JG6D9qG0VCrRzFr8k",
+    "mTlVacnNV8Uep6T9T",
+    "Gb95CWE9iOrreyQwn",
 }
 
 
-def test_initialize_ping_and_six_tools() -> None:
-    """验证 initialize 握手、ping、通知静默与全部 6 个 MCP 工具声明及注解。"""
+def test_initialize_ping_and_eight_tools() -> None:
+    """验证 initialize 握手、ping、通知静默与全部 8 个 MCP 工具声明（含旧 6 工具向后兼容）。"""
     init_resp = server.handle_rpc_request(
         {
             "jsonrpc": "2.0",
@@ -70,7 +87,7 @@ def test_initialize_ping_and_six_tools() -> None:
     )
     assert init_resp is not None
     assert init_resp["result"]["protocolVersion"] == "2025-03-26"
-    assert init_resp["result"]["serverInfo"]["version"] == "2.1.0"
+    assert init_resp["result"]["serverInfo"]["version"] == "2.2.0"
 
     ping_resp = server.handle_rpc_request({"jsonrpc": "2.0", "id": 2, "method": "ping"})
     assert ping_resp == {"jsonrpc": "2.0", "id": 2, "result": {}}
@@ -81,8 +98,9 @@ def test_initialize_ping_and_six_tools() -> None:
     tools_resp = server.handle_rpc_request({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
     assert tools_resp is not None
     tools = tools_resp["result"]["tools"]
-    assert len(tools) == 6
+    assert len(tools) == 8
     by_name = {t["name"]: t for t in tools}
+    assert LEGACY_SIX_TOOLS <= set(by_name)
     assert set(by_name) == EXPECTED_TOOLS
 
     # 校验所有工具具备只读安全注解
@@ -91,7 +109,7 @@ def test_initialize_ping_and_six_tools() -> None:
         assert ann["readOnlyHint"] is True
         assert ann["destructiveHint"] is False
 
-    # 校验第 2 舰已更新为 68,100+ 活跃独立站口径
+    # 校验第 2 舰仍维持 68,100+ 活跃独立站口径（不破坏 Cognizant 引用）
     store_desc = by_name["discover_ecommerce_store_leads"]["description"]
     assert "68,100+" in store_desc
     assert "53,259" in store_desc and "14,854" in store_desc
@@ -158,10 +176,62 @@ def test_sec_edgar_and_yc_exact_input_schemas() -> None:
     assert yc_props["enrichWebsiteAndContacts"]["default"] is True
     assert yc_props["maxResults"]["minimum"] == 1 and yc_props["maxResults"]["maximum"] == 10000
 
-    # 3. 若在主仓库内运行，与真实 Actor 的 input_schema.json 执行逐字段类型/枚举/边界交叉强校验
+    # 3. 双新舰核心字段、枚举与默认值校验
+    ads_props = by_name["monitor_google_ads_transparency"]["inputSchema"]["properties"]
+    assert {
+        "domain",
+        "domains",
+        "advertiserName",
+        "advertiserIds",
+        "region",
+        "format",
+        "daysBack",
+        "onlyNewAds",
+        "monitorName",
+        "includeCreativeDetails",
+        "enrichLandingPages",
+        "maxResults",
+        "maxTotalBytes",
+        "proxyConfiguration",
+    } <= set(ads_props)
+    assert ads_props["format"]["enum"] == ["ALL", "TEXT", "IMAGE", "VIDEO"]
+    assert ads_props["onlyNewAds"]["default"] is False
+    assert ads_props["enrichLandingPages"]["default"] is False
+
+    rev_props = by_name["monitor_app_store_reviews"]["inputSchema"]["properties"]
+    assert {
+        "apps",
+        "maxReviews",
+        "maxReviewsPerApp",
+        "sort",
+        "minStars",
+        "maxStars",
+        "country",
+        "lang",
+        "onlyNewReviews",
+        "dedupStoreName",
+        "monitorKey",
+        "painTagFilter",
+        "keyword",
+        "includeAppDetails",
+    } <= set(rev_props)
+    assert rev_props["sort"]["enum"] == ["newest", "relevant", "rating"]
+    assert rev_props["onlyNewReviews"]["default"] is False
+    assert "crash_bug" in rev_props["painTagFilter"]["enum"]
+    assert rev_props["includeAppDetails"]["default"] is True
+
+    # 4. 若在主仓库内运行，与真实 Actor 的 input_schema.json 执行逐字段类型/枚举/边界交叉强校验
     actor_schema_pairs = [
         ("search_sec_edgar_funding", REPO_ROOT / "actors" / "sec-edgar-funding-leads" / ".actor" / "input_schema.json"),
         ("search_yc_startups", REPO_ROOT / "actors" / "yc-startup-founder-leads" / ".actor" / "input_schema.json"),
+        (
+            "monitor_google_ads_transparency",
+            REPO_ROOT / "actors" / "google-ads-transparency-scraper" / ".actor" / "input_schema.json",
+        ),
+        (
+            "monitor_app_store_reviews",
+            REPO_ROOT / "actors" / "google-play-reviews-scraper" / ".actor" / "input_schema.json",
+        ),
     ]
     for tool_name, schema_path in actor_schema_pairs:
         if not schema_path.exists():
@@ -182,15 +252,15 @@ def test_sec_edgar_and_yc_exact_input_schemas() -> None:
                 assert spec["default"] == src["default"], f"{tool_name}.{key} default mismatch"
 
 
-def test_six_prompts_and_two_resources() -> None:
-    """验证全部 6 个工作流 Prompt 模板与 2 个 MCP Resources（含 14 个 Public Task 同步校验）。"""
+def test_eight_prompts_and_two_resources() -> None:
+    """验证全部 8 个工作流 Prompt 模板与 2 个 MCP Resources（含 22 个 Public Task 同步校验）。"""
     p_list = server.handle_rpc_request({"jsonrpc": "2.0", "id": 10, "method": "prompts/list"})
     assert p_list is not None
     p_names = {p["name"] for p in p_list["result"]["prompts"]}
-    assert len(p_names) == 6
+    assert len(p_names) == 8
     assert p_names == EXPECTED_PROMPTS
 
-    # 逐一调用全部 6 个 Prompt（含第 5 舰双模式切换）
+    # 逐一调用全部 8 个 Prompt（含旧 6 个回归 + 新 2 个竞品广告/双端差评模板及分支）
     prompt_cases: list[tuple[str, dict[str, Any], list[str]]] = [
         (
             "competitor-churn-displacement",
@@ -226,6 +296,43 @@ def test_six_prompts_and_two_resources() -> None:
             "yc-hiring-startups-outbound",
             {"batches": "W27,F26", "query": "AI", "region": "United States"},
             ["search_yc_startups", "onlyHiring=true", "enrichWebsiteAndContacts=true", "yc-latest-batches-hiring-startups-emails"],
+        ),
+        (
+            "audit_competitor_google_ads",
+            {"domains": "shopify.com,nike.com", "region": "US", "enrich_landing_pages": "true"},
+            [
+                "monitor_google_ads_transparency",
+                "onlyNewAds=true",
+                "enrichLandingPages=true",
+                "google-ads-landing-page-utm-audit",
+            ],
+        ),
+        (
+            "audit_competitor_google_ads",
+            {"domains": "shopify.com", "region": "DE"},
+            [
+                "monitor_google_ads_transparency",
+                "includeCreativeDetails=true",
+                "google-ads-eu-dsa-monitor",
+            ],
+        ),
+        (
+            "triage_app_store_churn_reviews",
+            {"apps": "com.spotify.music,324684580", "country": "us", "pain_tag": "any"},
+            [
+                "monitor_app_store_reviews",
+                "onlyNewReviews=true",
+                "ios-android-dual-store-pain-tracker",
+            ],
+        ),
+        (
+            "triage_app_store_churn_reviews",
+            {"apps": "com.spotify.music", "country": "us", "pain_tag": "crash_bug"},
+            [
+                "monitor_app_store_reviews",
+                "painTagFilter='crash_bug'",
+                "app-version-crash-regression-monitor",
+            ],
         ),
     ]
     for idx, (p_name, p_args, expected_substrings) in enumerate(prompt_cases, start=100):
@@ -264,7 +371,7 @@ def test_six_prompts_and_two_resources() -> None:
     )
     assert overview_read is not None
     overview = json.loads(overview_read["result"]["contents"][0]["text"])
-    assert overview["serverVersion"] == "2.1.0"
+    assert overview["serverVersion"] == "2.2.0"
     assert {t["tool"] for t in overview["tools"]} == EXPECTED_TOOLS
     assert overview["ecosystemLinks"]["openDataIndex"] == "https://kkhomej33-netizen.github.io/noctua-open-index/"
     assert overview["ecosystemLinks"]["openSourceCli"] == "https://github.com/kkhomej33-netizen/noctua-ecom-cli"
@@ -280,7 +387,7 @@ def test_six_prompts_and_two_resources() -> None:
     )
     assert tasks_read is not None
     parsed = json.loads(tasks_read["result"]["contents"][0]["text"])
-    assert parsed["totalCount"] == 14
+    assert parsed["totalCount"] == 22
     task_ids = {t["taskId"] for t in parsed["publicTasks"]}
     assert task_ids == EXPECTED_PUBLIC_TASK_IDS
 
@@ -299,8 +406,8 @@ def test_six_prompts_and_two_resources() -> None:
     assert bad_res is not None and bad_res["error"]["code"] == -32602
 
 
-def test_missing_token_returns_guidance_for_all_six_tools(monkeypatch: pytest.MonkeyPatch) -> None:
-    """验证缺失 APIFY_TOKEN 调用全部 6 个工具时均返回对应 Actor 与 Public Task 清晰指引。"""
+def test_missing_token_returns_guidance_for_all_eight_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    """验证缺失 APIFY_TOKEN 调用全部 8 个工具时均返回对应 Actor 与 Public Task 清晰指引。"""
     monkeypatch.delenv("APIFY_TOKEN", raising=False)
     monkeypatch.delenv("APIFY_API_TOKEN", raising=False)
 
@@ -311,6 +418,14 @@ def test_missing_token_returns_guidance_for_all_six_tools(monkeypatch: pytest.Mo
         "search_workday_jobs": ("kkhome/workday-jobs-scraper", "fortune-500-workday-ai-engineering-jobs"),
         "search_sec_edgar_funding": ("kkhome/sec-edgar-funding-leads", "newly-funded-us-startups-form-d-1m-50m"),
         "search_yc_startups": ("kkhome/yc-startup-founder-leads", "yc-latest-batches-hiring-startups-emails"),
+        "monitor_google_ads_transparency": (
+            "kkhome/google-ads-transparency-scraper",
+            "google-ads-transparency-by-domain",
+        ),
+        "monitor_app_store_reviews": (
+            "kkhome/google-play-reviews-scraper",
+            "google-play-1-to-3-star-churn-monitor",
+        ),
     }
 
     for idx, (tool_name, (actor_name, task_slug)) in enumerate(expected_actors.items(), start=200):
@@ -335,7 +450,7 @@ def test_new_fleet_tools_route_against_mock_apify_api(monkeypatch: pytest.Monkey
     captured_calls: list[dict[str, Any]] = []
 
     class _Handler(BaseHTTPRequestHandler):
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:  # 覆盖标准库 HTTP POST 回调方法
             n = int(self.headers.get("Content-Length", "0"))
             body = json.loads(self.rfile.read(n).decode("utf-8"))
             captured_calls.append({"path": self.path, "body": body})
@@ -402,20 +517,74 @@ def test_new_fleet_tools_route_against_mock_apify_api(monkeypatch: pytest.Monkey
         assert "kkhome~yc-startup-founder-leads/run-sync-get-dataset-items" in captured_calls[-1]["path"]
         assert captured_calls[-1]["body"]["batches"] == ["F26", "S26", "W26"]
 
-        # 3. 第 4 舰 Workday 路由回归确认
-        wd_resp = server.handle_rpc_request(
+        # 3. 第 1/2/3/4 舰全部旧工具路由回归确认（确保旧 6 工具 100% 向后兼容）
+        legacy_checks = [
+            (23, "search_workday_jobs", {"companies": ["NVIDIA"], "searchQuery": "ML", "maxResults": 5}, "kkhome~workday-jobs-scraper"),
+            (26, "search_ats_jobs", {"targets": ["stripe.com"], "searchQuery": "Engineer", "maxResults": 5}, "kkhome~unified-ats-jobs"),
+            (27, "discover_ecommerce_store_leads", {"countryFilter": "US", "requiredTech": "Klaviyo", "maxResults": 5}, "kkhome~store-tech-leads"),
+            (28, "extract_app_reviews_and_churn_leads", {"targets": ["klaviyo-email-marketing"], "maxResults": 5}, "kkhome~shopify-chrome-app-reviews"),
+        ]
+        for req_id, tool_name, args_obj, expected_slug in legacy_checks:
+            resp = server.handle_rpc_request(
+                {
+                    "jsonrpc": "2.0",
+                    "id": req_id,
+                    "method": "tools/call",
+                    "params": {"name": tool_name, "arguments": args_obj},
+                }
+            )
+            assert resp is not None and resp["result"]["isError"] is False
+            assert f"{expected_slug}/run-sync-get-dataset-items" in captured_calls[-1]["path"]
+
+        # 4. 新舰 A：Google Ads Transparency 路由与增量参数透传校验
+        ads_resp = server.handle_rpc_request(
             {
                 "jsonrpc": "2.0",
-                "id": 23,
+                "id": 24,
                 "method": "tools/call",
                 "params": {
-                    "name": "search_workday_jobs",
-                    "arguments": {"companies": ["NVIDIA"], "searchQuery": "ML", "maxResults": 5},
+                    "name": "monitor_google_ads_transparency",
+                    "arguments": {
+                        "domains": ["shopify.com", "nike.com"],
+                        "region": "US",
+                        "format": "VIDEO",
+                        "onlyNewAds": True,
+                        "monitorName": "daily-video-watch",
+                        "enrichLandingPages": False,
+                        "maxResults": 25,
+                    },
                 },
             }
         )
-        assert wd_resp is not None and wd_resp["result"]["isError"] is False
-        assert "kkhome~workday-jobs-scraper/run-sync-get-dataset-items" in captured_calls[-1]["path"]
+        assert ads_resp is not None and ads_resp["result"]["isError"] is False
+        assert "kkhome~google-ads-transparency-scraper/run-sync-get-dataset-items" in captured_calls[-1]["path"]
+        assert captured_calls[-1]["body"]["onlyNewAds"] is True
+        assert captured_calls[-1]["body"]["domains"] == ["shopify.com", "nike.com"]
+
+        # 5. 新舰 B：Google Play & Apple App Store 双端评论路由与参数透传校验
+        rev_resp = server.handle_rpc_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 25,
+                "method": "tools/call",
+                "params": {
+                    "name": "monitor_app_store_reviews",
+                    "arguments": {
+                        "apps": ["com.spotify.music", "324684580"],
+                        "minStars": 1,
+                        "maxStars": 3,
+                        "sort": "newest",
+                        "onlyNewReviews": True,
+                        "painTagFilter": "crash_bug",
+                        "maxReviews": 50,
+                    },
+                },
+            }
+        )
+        assert rev_resp is not None and rev_resp["result"]["isError"] is False
+        assert "kkhome~google-play-reviews-scraper/run-sync-get-dataset-items" in captured_calls[-1]["path"]
+        assert captured_calls[-1]["body"]["onlyNewReviews"] is True
+        assert captured_calls[-1]["body"]["apps"] == ["com.spotify.music", "324684580"]
     finally:
         srv.shutdown()
         srv.server_close()
@@ -445,9 +614,9 @@ def test_stdio_ndjson_and_content_length_framing() -> None:
     )
     lines = [json.loads(line) for line in proc.stdout.decode("utf-8").splitlines() if line.strip()]
     assert len(lines) == 3
-    assert lines[0]["result"]["serverInfo"]["version"] == "2.1.0"
-    assert len(lines[1]["result"]["tools"]) == 6
-    assert len(lines[2]["result"]["prompts"]) == 6
+    assert lines[0]["result"]["serverInfo"]["version"] == "2.2.0"
+    assert len(lines[1]["result"]["tools"]) == 8
+    assert len(lines[2]["result"]["prompts"]) == 8
 
     # 2. Content-Length 帧验证
     req_bytes = json.dumps({"jsonrpc": "2.0", "id": 9, "method": "resources/list"}).encode("utf-8")
@@ -470,7 +639,7 @@ def test_stdio_ndjson_and_content_length_framing() -> None:
 def test_packaging_configs_and_readme_crosslinks() -> None:
     """验证 pyproject.toml、Dockerfile、glama.json、claude_desktop_config.json 与 README 生态互链完整合法。"""
     pyproject = tomllib.loads((ROOT_DIR / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproject["project"]["version"] == "2.1.0"
+    assert pyproject["project"]["version"] == "2.2.0"
     assert pyproject["project"]["dependencies"] == []
 
     dockerfile = (ROOT_DIR / "Dockerfile").read_text(encoding="utf-8")
@@ -489,6 +658,8 @@ def test_packaging_configs_and_readme_crosslinks() -> None:
         "kkhome/workday-jobs-scraper",
         "kkhome/sec-edgar-funding-leads",
         "kkhome/yc-startup-founder-leads",
+        "kkhome/google-ads-transparency-scraper",
+        "kkhome/google-play-reviews-scraper",
     ):
         assert slug in actors_arg
 
@@ -500,6 +671,16 @@ def test_packaging_configs_and_readme_crosslinks() -> None:
         "https://apify.com/kkhome/sec-edgar-funding-leads",
         "https://apify.com/kkhome/yc-startup-founder-leads",
         "https://apify.com/kkhome/yc-startup-founder-leads/examples/us-yc-ai-startups-verified-emails-tech",
+        "https://apify.com/kkhome/google-ads-transparency-scraper",
+        "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-transparency-by-domain",
+        "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-competitor-video-ads",
+        "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-eu-dsa-monitor",
+        "https://apify.com/kkhome/google-ads-transparency-scraper/google-ads-landing-page-utm-audit",
+        "https://apify.com/kkhome/google-play-reviews-scraper",
+        "https://apify.com/kkhome/google-play-reviews-scraper/google-play-1-to-3-star-churn-monitor",
+        "https://apify.com/kkhome/google-play-reviews-scraper/apple-app-store-competitor-reviews",
+        "https://apify.com/kkhome/google-play-reviews-scraper/ios-android-dual-store-pain-tracker",
+        "https://apify.com/kkhome/google-play-reviews-scraper/app-version-crash-regression-monitor",
     ):
         assert required_url in readme
     assert "68,100+" in readme
