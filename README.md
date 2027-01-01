@@ -5,6 +5,8 @@
 [![M8ven Score](https://m8ven.ai/badge/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?v=f165697ca7aa681d53beed96cf5bb98b)](https://m8ven.ai/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?s=readme)
 [![Zero Dependencies](https://img.shields.io/badge/dependencies-0-2ea44f)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-kkhomej33-netizen-noctua-b2b-mcp-56f5d60c/badge.svg)](https://www.tensorblock.co/mcp/servers/github-kkhomej33-netizen-noctua-b2b-mcp-56f5d60c)
+
 
 <!-- APIFY_AFFILIATE_ANCHOR: append ?fpr=YOUR_ID to Apify links once Wise affiliate is active -->
 
