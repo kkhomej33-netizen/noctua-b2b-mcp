@@ -1,0 +1,74 @@
+{
+  "mcpServers": {
+    "google-ads-transparency-mcp": {
+      "type": "http",
+      "url": "https://kkhome--google-ads-transparency-scraper.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "app-store-reviews-mcp": {
+      "type": "http",
+      "url": "https://kkhome--google-play-reviews-scraper.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "youtube-channel-comments-mcp": {
+      "type": "http",
+      "url": "https://kkhome--youtube-channel-comments-monitor.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "ecommerce-store-leads-mcp": {
+      "type": "http",
+      "url": "https://kkhome--store-tech-leads.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "marketplace-app-reviews-mcp": {
+      "type": "http",
+      "url": "https://kkhome--shopify-chrome-app-reviews.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "unified-ats-jobs-mcp": {
+      "type": "http",
+      "url": "https://kkhome--unified-ats-jobs.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "workday-jobs-mcp": {
+      "type": "http",
+      "url": "https://kkhome--workday-jobs-scraper.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "sec-edgar-funding-mcp": {
+      "type": "http",
+      "url": "https://kkhome--sec-edgar-funding-leads.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "yc-startup-leads-mcp": {
+      "type": "http",
+      "url": "https://kkhome--yc-startup-founder-leads.apify.actor/mcp",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    },
+    "noctua-b2b-intelligence-mcp": {
+      "type": "http",
+      "url": "https://mcp.apify.com/?tools=kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/unified-ats-jobs,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads",
+      "headers": {
+        "Authorization": "Bearer ${env:APIFY_TOKEN}"
+      }
+    }
+  }
+}

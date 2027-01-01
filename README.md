@@ -1,4 +1,4 @@
-# Noctua B2B Data & GTM MCP Server (v2.3)
+# Noctua B2B Data & GTM MCP Server (v2.4)
 
 [![noctua-b2b-mcp MCP server](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp)
 [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-10%20Remote%20Servers-1f6feb)](https://registry.modelcontextprotocol.io/v0.1/servers?search=io.github.kkhomej33-netizen)
@@ -8,7 +8,7 @@
 
 <!-- APIFY_AFFILIATE_ANCHOR: append ?fpr=YOUR_ID to Apify links once Wise affiliate is active -->
 
-Official zero-dependency Model Context Protocol (MCP) server for **[Noctua Data](https://apify.com/kkhome)** — exposing **9 lightweight, browserless B2B intelligence & competitive monitoring engines**, **9 GTM/monitoring workflow prompts**, and **26 pre-configured Public Task presets** for **Claude Desktop**, **Claude Code**, **Cursor**, **Antigravity**, **Glama**, **Clay**, and **n8n** workflows.
+Official zero-dependency Model Context Protocol (MCP) server for **[Noctua Data](https://apify.com/kkhome)** — exposing **9 lightweight, browserless B2B intelligence & competitive monitoring engines**, **9 GTM/monitoring workflow prompts**, **26 pre-configured Public Task presets**, and **5 ready-to-run starter templates** for **Claude Desktop**, **Claude Code**, **Cursor**, **VS Code**, **Antigravity**, **OpenAI Agents**, **LangChain**, **Glama**, **Clay**, and **n8n** workflows.
 
 All cloud extraction engines execute on minimal **256 MB** serverless containers via official public APIs and clean SSR/RPC parsing, keeping platform compute overhead near **$0.00** with built-in cross-run deduplication.
 
@@ -33,7 +33,44 @@ Prefer zero local installation? All **10** distinct remote MCP servers are publi
 
 ---
 
-## Exposed MCP Tools (v2.3 — 9 Live B2B & Competitive Monitoring Engines)
+## Quickstart Templates (Claude Code, Cursor, n8n, OpenAI Agents & LangChain)
+
+Prefer a point-and-click config builder? Generate customized Claude Code, Cursor, VS Code, and Claude Desktop snippets locally in your browser (zero telemetry, zero secret upload) with the **[Interactive MCP Config Generator](https://kkhomej33-netizen.github.io/noctua-open-index/tools/mcp-config-generator.html)** (`noctua-open-index/tools/mcp-config-generator.html`), or copy-paste any of the **5 verified starter templates** in [`examples/`](examples/):
+
+| Framework / Client | Ready-to-Run Starter | Coverage & Verification Command |
+| :--- | :--- | :--- |
+| **Claude Code CLI** | [`examples/claude_code_setup.sh`](examples/claude_code_setup.sh) | One-command setup registering all **10** Official MCP Registry Streamable HTTP servers via `$APIFY_TOKEN` (`bash examples/claude_code_setup.sh --dry-run`) |
+| **Cursor & VS Code** | [`examples/cursor_vscode_mcp.json`](examples/cursor_vscode_mcp.json) | Drop-in `.cursor/mcp.json` / `.vscode/mcp.json` config covering all **10** remote Streamable HTTP servers with `${env:APIFY_TOKEN}` |
+| **OpenAI Agents SDK & Raw HTTP** | [`examples/openai_agents_mcp_demo.py`](examples/openai_agents_mcp_demo.py) | Zero-heavy-dep dual-mode client (raw Streamable HTTP JSON-RPC 2.0 + `MCPServerStreamableHttp`) across `google-ads-transparency-mcp`, `ecommerce-store-leads-mcp`, `sec-edgar-funding-mcp` & `yc-startup-leads-mcp` (`python3 examples/openai_agents_mcp_demo.py --offline-demo`) |
+| **n8n Automation** | [`examples/n8n_competitor_radar_workflow.json`](examples/n8n_competitor_radar_workflow.json) | Importable daily competitor radar calling `google-ads-transparency-scraper`, `google-play-reviews-scraper` & `youtube-channel-comments-monitor` in parallel -> high-risk scoring -> Slack & Feishu webhooks |
+| **LangChain / LangGraph** | [`examples/langchain_mcp_quickstart.py`](examples/langchain_mcp_quickstart.py) | Clean `langchain-mcp-adapters` (`MultiServerMCPClient`) quickstart wired to all **10** remote Streamable HTTP endpoints (`python3 examples/langchain_mcp_quickstart.py --print-config`) |
+
+### Copy-Paste Quick Commands
+
+```sh
+# 1) Grab your free Apify API token ($5/month free credit): https://console.apify.com/settings/integrations
+export APIFY_TOKEN="your_apify_token"
+
+# 2) Claude Code — preview or register all 10 remote MCP servers
+bash examples/claude_code_setup.sh --list
+bash examples/claude_code_setup.sh --dry-run
+bash examples/claude_code_setup.sh
+
+# 3) Cursor / VS Code — copy into your workspace config
+cp examples/cursor_vscode_mcp.json .cursor/mcp.json   # or .vscode/mcp.json
+
+# 4) OpenAI Agents / Raw Streamable HTTP — verify offline or call live
+python3 examples/openai_agents_mcp_demo.py --offline-demo
+python3 examples/openai_agents_mcp_demo.py --mode http
+
+# 5) LangChain (langchain-mcp-adapters) — inspect config offline or run live agent
+python3 examples/langchain_mcp_quickstart.py --print-config
+python3 examples/langchain_mcp_quickstart.py --preset competitive
+```
+
+---
+
+## Exposed MCP Tools (v2.4 — 9 Live B2B & Competitive Monitoring Engines)
 
 | MCP Tool | Underlying Cloud Engine | Built-In Verified Coverage | All-Inclusive PPE Rate |
 | :--- | :--- | :--- | :--- |

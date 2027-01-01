@@ -1,10 +1,12 @@
-"""Noctua B2B MCP Server v2.3.0 全链路协议、九舰工具、26 个 Public Task 与 Schema 精确校验测试套件。"""
+"""Noctua B2B MCP Server v2.4.0 全链路协议、九舰工具、26 个 Public Task、10 份 Registry 与多框架 Starter 校验测试套件。"""
 
 from __future__ import annotations
 
+import collections
 import json
 import os
 import pathlib
+import py_compile
 import subprocess
 import sys
 import threading
@@ -97,7 +99,7 @@ def test_initialize_ping_and_nine_tools() -> None:
     )
     assert init_resp is not None
     assert init_resp["result"]["protocolVersion"] == "2025-03-26"
-    assert init_resp["result"]["serverInfo"]["version"] == "2.3.0"
+    assert init_resp["result"]["serverInfo"]["version"] == "2.4.0"
 
     ping_resp = server.handle_rpc_request({"jsonrpc": "2.0", "id": 2, "method": "ping"})
     assert ping_resp == {"jsonrpc": "2.0", "id": 2, "result": {}}
@@ -442,7 +444,7 @@ def test_nine_prompts_and_two_resources() -> None:
     )
     assert overview_read is not None
     overview = json.loads(overview_read["result"]["contents"][0]["text"])
-    assert overview["serverVersion"] == "2.3.0"
+    assert overview["serverVersion"] == "2.4.0"
     assert {t["tool"] for t in overview["tools"]} == EXPECTED_TOOLS
     assert overview["ecosystemLinks"]["openDataIndex"] == "https://kkhomej33-netizen.github.io/noctua-open-index/"
     assert overview["ecosystemLinks"]["openSourceCli"] == "https://github.com/kkhomej33-netizen/noctua-ecom-cli"
@@ -724,7 +726,7 @@ def test_stdio_ndjson_and_content_length_framing() -> None:
     )
     lines = [json.loads(line) for line in proc.stdout.decode("utf-8").splitlines() if line.strip()]
     assert len(lines) == 3
-    assert lines[0]["result"]["serverInfo"]["version"] == "2.3.0"
+    assert lines[0]["result"]["serverInfo"]["version"] == "2.4.0"
     assert len(lines[1]["result"]["tools"]) == 9
     assert len(lines[2]["result"]["prompts"]) == 9
 
@@ -749,7 +751,7 @@ def test_stdio_ndjson_and_content_length_framing() -> None:
 def test_packaging_configs_and_readme_crosslinks() -> None:
     """验证 pyproject.toml、Dockerfile、glama.json、claude_desktop_config.json 与 README 生态互链完整合法。"""
     pyproject = tomllib.loads((ROOT_DIR / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproject["project"]["version"] == "2.3.0"
+    assert pyproject["project"]["version"] == "2.4.0"
     assert pyproject["project"]["dependencies"] == []
 
     dockerfile = (ROOT_DIR / "Dockerfile").read_text(encoding="utf-8")
@@ -798,6 +800,306 @@ def test_packaging_configs_and_readme_crosslinks() -> None:
         "https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-comments-newest-scraper",
         "https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-buyer-intent-lead-radar",
         "https://apify.com/kkhome/youtube-channel-comments-monitor/examples/youtube-competitor-pain-monitor",
+        "https://kkhomej33-netizen.github.io/noctua-open-index/tools/mcp-config-generator.html",
+        "examples/claude_code_setup.sh",
+        "examples/cursor_vscode_mcp.json",
+        "examples/openai_agents_mcp_demo.py",
+        "examples/n8n_competitor_radar_workflow.json",
+        "examples/langchain_mcp_quickstart.py",
     ):
         assert required_url in readme
+    assert "## Quickstart Templates (Claude Code, Cursor, n8n, OpenAI Agents & LangChain)" in readme
     assert "68,100+" in readme
+
+
+def _load_registry_manifests() -> list[tuple[pathlib.Path, dict[str, Any]]]:
+    """加载全部 registry/*/server.json 清单，作为 10 个官方远程 MCP 端点的单一真相源。"""
+    paths = sorted((ROOT_DIR / "registry").glob("*/server.json"))
+    return [(p, json.loads(p.read_text(encoding="utf-8"))) for p in paths]
+
+
+def test_registry_manifests_valid_and_unique() -> None:
+    """校验全部 10 份 registry/*/server.json 字段合法性、端点唯一性与零敏感泄露。"""
+    manifests = _load_registry_manifests()
+    assert len(manifests) == 10
+
+    seen_names: set[str] = set()
+    seen_urls: set[str] = set()
+    required_top_keys = {"$schema", "name", "title", "description", "version", "websiteUrl", "repository", "remotes"}
+
+    for manifest_path, doc in manifests:
+        assert required_top_keys <= set(doc), f"{manifest_path} missing required keys"
+        assert str(doc["$schema"]).startswith("https://static.modelcontextprotocol.io/schemas/")
+
+        name = str(doc["name"])
+        assert name.startswith("io.github.kkhomej33-netizen/"), f"unexpected namespace: {name}"
+        assert name not in seen_names, f"duplicate registry name: {name}"
+        seen_names.add(name)
+
+        assert str(doc["title"]).strip()
+        assert str(doc["description"]).strip()
+        assert len(str(doc["description"])) <= 120
+        assert str(doc["version"]).count(".") == 2
+        assert str(doc["websiteUrl"]).startswith("https://")
+        assert doc["repository"]["source"] == "github"
+        assert str(doc["repository"]["url"]).startswith("https://github.com/kkhomej33-netizen/")
+
+        remotes = doc["remotes"]
+        assert isinstance(remotes, list) and len(remotes) >= 1
+        remote = remotes[0]
+        assert remote["type"] == "streamable-http"
+        url = str(remote["url"])
+        assert url.startswith("https://")
+        assert url not in seen_urls, f"duplicate remote url: {url}"
+        seen_urls.add(url)
+
+        # 校验必须通过受保护的 Bearer Authorization 变量头认证，绝不硬编码密钥
+        headers = remote.get("headers") or []
+        auth_headers = [h for h in headers if h.get("name") == "Authorization"]
+        assert len(auth_headers) == 1, f"{manifest_path} missing Authorization header spec"
+        assert auth_headers[0]["value"] == "Bearer {apify_token}"
+        assert auth_headers[0]["isRequired"] is True
+        assert auth_headers[0]["isSecret"] is True
+
+    # 安全红线扫描：registry/、examples/ 与 README.md 严禁出现 workers.dev、真实 Token 或私有 Actor
+    forbidden_markers = (
+        "workers.dev",
+        "apify_api_",
+        "google-maps-leads-enricher",
+        "google-trends-monitor",
+        "npi-healthcare-provider-leads",
+        "polymarket-kalshi-odds-api",
+    )
+    scan_files = [
+        ROOT_DIR / "README.md",
+        ROOT_DIR / "server.py",
+        *[p for p, _ in manifests],
+        *sorted((ROOT_DIR / "examples").glob("*")),
+    ]
+    for path in scan_files:
+        content = path.read_text(encoding="utf-8")
+        for marker in forbidden_markers:
+            assert marker not in content, f"forbidden marker {marker!r} leaked in {path}"
+
+
+def test_examples_json_and_n8n_topology() -> None:
+    """校验 examples/*.json 语法合法性、全部 10 端点同步性以及 n8n 节点拓扑无环且全连通。"""
+    manifests = _load_registry_manifests()
+    expected_by_short = {
+        str(doc["name"]).split("/", 1)[1]: str(doc["remotes"][0]["url"]) for _, doc in manifests
+    }
+
+    # 1. 校验 Cursor / VS Code 标准远程配置涵盖全部 10 个官方 MCP Registry 端点
+    ide_cfg = json.loads((ROOT_DIR / "examples" / "cursor_vscode_mcp.json").read_text(encoding="utf-8"))
+    mcp_servers = ide_cfg["mcpServers"]
+    assert set(mcp_servers) == set(expected_by_short)
+    for short_name, expected_url in expected_by_short.items():
+        entry = mcp_servers[short_name]
+        assert entry["type"] == "http"
+        assert entry["url"] == expected_url
+        assert entry["headers"]["Authorization"] == "Bearer ${env:APIFY_TOKEN}"
+
+    # 2. 校验 n8n 竞品情报雷达工作流 JSON、并行 3 舰调用与 DAG 拓扑结构
+    n8n_workflow = json.loads(
+        (ROOT_DIR / "examples" / "n8n_competitor_radar_workflow.json").read_text(encoding="utf-8")
+    )
+    assert n8n_workflow["name"]
+    assert n8n_workflow["active"] is False
+    nodes = n8n_workflow["nodes"]
+    connections = n8n_workflow["connections"]
+    assert isinstance(nodes, list) and len(nodes) >= 10
+    assert isinstance(connections, dict) and len(connections) >= 7
+
+    # 节点 ID 与名称必须全局唯一
+    node_ids = [n["id"] for n in nodes]
+    node_names = [n["name"] for n in nodes]
+    assert len(node_ids) == len(set(node_ids)), "duplicate n8n node id"
+    assert len(node_names) == len(set(node_names)), "duplicate n8n node name"
+    nodes_by_name = {n["name"]: n for n in nodes}
+
+    # 校验必需节点类型与 3 个核心 Apify Actor 并行调用端点
+    trigger_nodes = [n for n in nodes if n["type"] == "n8n-nodes-base.scheduleTrigger"]
+    assert len(trigger_nodes) == 1
+    trigger_name = trigger_nodes[0]["name"]
+
+    http_nodes = [n for n in nodes if n["type"] == "n8n-nodes-base.httpRequest"]
+    apify_urls = [str(n["parameters"].get("url", "")) for n in http_nodes]
+    for required_actor in (
+        "kkhome~google-ads-transparency-scraper",
+        "kkhome~google-play-reviews-scraper",
+        "kkhome~youtube-channel-comments-monitor",
+    ):
+        matched = [n for n in http_nodes if required_actor in str(n["parameters"].get("url", ""))]
+        assert len(matched) == 1, f"missing n8n HTTP node for {required_actor}"
+        assert matched[0]["parameters"]["genericAuthType"] == "httpHeaderAuth"
+
+    # 校验存在 Slack 与 Feishu Webhook 推送节点
+    assert any("slackWebhookUrl" in u for u in apify_urls)
+    assert any("feishuWebhookUrl" in u for u in apify_urls)
+
+    # 校验存在 3 路汇聚 Merge 节点、高危信号 Code 节点与 IF 条件节点
+    merge_nodes = [n for n in nodes if n["type"] == "n8n-nodes-base.merge"]
+    assert len(merge_nodes) == 1
+    merge_name = merge_nodes[0]["name"]
+    assert merge_nodes[0]["parameters"]["numberInputs"] == 3
+    assert len([n for n in nodes if n["type"] == "n8n-nodes-base.code"]) == 1
+    assert len([n for n in nodes if n["type"] == "n8n-nodes-base.if"]) == 1
+
+    # 构建有向图，校验所有连线目标合法、3 路输入均连入 Merge 节点、整图无环且全部执行节点可达
+    exec_names = {n["name"] for n in nodes if n["type"] != "n8n-nodes-base.stickyNote"}
+    adj: dict[str, list[str]] = {name: [] for name in exec_names}
+    in_degree: dict[str, int] = {name: 0 for name in exec_names}
+    merge_input_indices: set[int] = set()
+
+    for src, ports in connections.items():
+        assert src in exec_names, f"unknown connection source: {src}"
+        for branch in ports.get("main", []):
+            for edge in branch:
+                dst = edge["node"]
+                assert dst in exec_names, f"unknown connection target: {dst}"
+                assert dst != src, f"self-loop on node: {src}"
+                adj[src].append(dst)
+                in_degree[dst] += 1
+                if dst == merge_name:
+                    merge_input_indices.add(int(edge["index"]))
+
+    assert merge_input_indices == {0, 1, 2}, f"merge inputs incomplete: {merge_input_indices}"
+
+    # BFS 校验所有执行节点均从定时触发器可达
+    visited: set[str] = set()
+    queue: collections.deque[str] = collections.deque([trigger_name])
+    while queue:
+        cur = queue.popleft()
+        if cur in visited:
+            continue
+        visited.add(cur)
+        for nxt in adj[cur]:
+            if nxt not in visited:
+                queue.append(nxt)
+    assert visited == exec_names, f"unreachable n8n nodes: {exec_names - visited}"
+
+    # Kahn 拓扑排序校验 DAG 无环
+    indeg_copy = dict(in_degree)
+    zero_q: collections.deque[str] = collections.deque([n for n, d in indeg_copy.items() if d == 0])
+    topo_count = 0
+    while zero_q:
+        cur = zero_q.popleft()
+        topo_count += 1
+        for nxt in adj[cur]:
+            indeg_copy[nxt] -= 1
+            if indeg_copy[nxt] == 0:
+                zero_q.append(nxt)
+    assert topo_count == len(exec_names), "n8n workflow graph contains a cycle"
+
+
+def test_examples_python_compile_and_offline_execution(tmp_path: pathlib.Path) -> None:
+    """校验 examples/*.py 编译零报错，且离线验证模式均可脱离外网与密钥完整跑通。"""
+    examples_dir = ROOT_DIR / "examples"
+    openai_demo = examples_dir / "openai_agents_mcp_demo.py"
+    langchain_demo = examples_dir / "langchain_mcp_quickstart.py"
+
+    # 1. 语法编译校验（写入 pytest 临时目录避免在仓库内残留 __pycache__）
+    for py_file in (openai_demo, langchain_demo):
+        py_compile.compile(str(py_file), cfile=str(tmp_path / f"{py_file.stem}.pyc"), doraise=True)
+
+    # 2. 运行 OpenAI Agents / Streamable HTTP 双模式脚本的 --offline-demo
+    env = dict(os.environ)
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    env.pop("APIFY_TOKEN", None)
+    env.pop("APIFY_API_TOKEN", None)
+    env.pop("OPENAI_API_KEY", None)
+
+    proc_oa = subprocess.run(
+        [sys.executable, str(openai_demo), "--offline-demo"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=15,
+        check=True,
+    )
+    oa_report = json.loads(proc_oa.stdout)
+    assert oa_report["mode"] == "offline-demo"
+    assert oa_report["verifiedTargetsCount"] == 4
+    assert oa_report["headersTemplate"]["Authorization"] == "Bearer ${APIFY_TOKEN}"
+
+    returned_servers = {t["server"] for t in oa_report["targets"]}
+    assert returned_servers == {
+        "google-ads-transparency-mcp",
+        "ecommerce-store-leads-mcp",
+        "sec-edgar-funding-mcp",
+        "yc-startup-leads-mcp",
+    }
+    for entry in oa_report["targets"]:
+        assert entry["toolCallRequest"]["method"] == "tools/call"
+        assert entry["parsedResponse"]["ok"] is True
+        assert entry["parsedResponse"]["itemsCount"] == 1
+    assert any(t["contentTypeTested"] == "text/event-stream" for t in oa_report["targets"])
+
+    # 3. 运行 LangChain MultiServerMCPClient 脚本的 --print-config，并与 registry 10 端点交叉校验
+    manifests = _load_registry_manifests()
+    expected_by_short = {
+        str(doc["name"]).split("/", 1)[1]: str(doc["remotes"][0]["url"]) for _, doc in manifests
+    }
+
+    proc_lc = subprocess.run(
+        [sys.executable, str(langchain_demo), "--print-config"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=15,
+        check=True,
+    )
+    lc_report = json.loads(proc_lc.stdout)
+    assert lc_report["clientClass"] == "langchain_mcp_adapters.client.MultiServerMCPClient"
+    assert lc_report["serverCount"] == 10
+    assert set(lc_report["servers"]) == set(expected_by_short)
+    for short_name, expected_url in expected_by_short.items():
+        srv = lc_report["servers"][short_name]
+        assert srv["transport"] == "streamable_http"
+        assert srv["url"] == expected_url
+        assert srv["headers"]["Authorization"] == "Bearer ${APIFY_TOKEN}"
+
+
+def test_claude_code_setup_script_syntax_and_dry_run() -> None:
+    """校验 examples/claude_code_setup.sh 通过 bash -n 语法检查且 --list / --dry-run 脱敏全绿。"""
+    script = ROOT_DIR / "examples" / "claude_code_setup.sh"
+    manifests = _load_registry_manifests()
+    expected_endpoints = {
+        str(doc["name"]).split("/", 1)[1]: str(doc["remotes"][0]["url"]) for _, doc in manifests
+    }
+
+    # 1. bash -n 静态语法检查
+    subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True, timeout=10, check=True)
+
+    # 2. --list 模式输出全部 10 个官方 Registry 服务端与 URL
+    list_proc = subprocess.run(
+        ["bash", str(script), "--list"],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=True,
+    )
+    assert "Total listed: 10 remote Streamable HTTP MCP server(s)." in list_proc.stdout
+    for short_name, url in expected_endpoints.items():
+        assert short_name in list_proc.stdout
+        assert url in list_proc.stdout
+
+    # 3. --dry-run 模式：即使环境中存在 APIFY_TOKEN，输出中也绝不可泄露真实密钥明文
+    secret_canary = "apify_api_CANARY_MUST_NEVER_BE_PRINTED"
+    env = dict(os.environ)
+    env["APIFY_TOKEN"] = secret_canary
+    dry_proc = subprocess.run(
+        ["bash", str(script), "--dry-run"],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=10,
+        check=True,
+    )
+    assert secret_canary not in dry_proc.stdout
+    assert secret_canary not in dry_proc.stderr
+    assert dry_proc.stdout.count("claude mcp add --transport http") == 10
+    assert "Bearer ${APIFY_TOKEN}" in dry_proc.stdout
+    for short_name, url in expected_endpoints.items():
+        assert short_name in dry_proc.stdout
+        assert url in dry_proc.stdout

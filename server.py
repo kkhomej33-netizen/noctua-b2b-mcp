@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Noctua Data 官方轻量 MCP Server 网关 (v2.3.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
+"""Noctua Data 官方轻量 MCP Server 网关 (v2.4.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
 桥接 NOCTUA 九大 Apify 云端 B2B 与竞品监控引擎（含 Google Ads 透明度、双端应用商店评论与 YouTube 频道/评论买意雷达）与 26 个公开预配置 Public Task 模板。
 """
 
@@ -15,7 +15,7 @@ import urllib.request
 from typing import Any
 
 SERVER_NAME = "noctua-b2b-mcp"
-SERVER_VERSION = "2.3.0"
+SERVER_VERSION = "2.4.0"
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07")
 
 # 免费开源生态与实时基准站点链接
@@ -23,6 +23,7 @@ ECOSYSTEM_LINKS: dict[str, str] = {
     "apifyProfile": "https://apify.com/kkhome",
     "mcpRepository": "https://github.com/kkhomej33-netizen/noctua-b2b-mcp",
     "openDataIndex": "https://kkhomej33-netizen.github.io/noctua-open-index/",
+    "mcpConfigGenerator": "https://kkhomej33-netizen.github.io/noctua-open-index/tools/mcp-config-generator.html",
     "openSourceCli": "https://github.com/kkhomej33-netizen/noctua-ecom-cli",
     "automationBlueprints": "https://github.com/kkhomej33-netizen/noctua-automation-blueprints",
     "googleAdsAlertsAction": "https://github.com/kkhomej33-netizen/google-ads-competitor-slack-alerts",
@@ -1747,7 +1748,7 @@ PROMPTS_SPEC: list[dict[str, Any]] = [
 RESOURCES_SPEC: list[dict[str, Any]] = [
     {
         "uri": "noctua://catalog/overview",
-        "name": "Noctua Data B2B Actor Suite Overview (v2.3 — 9 Engines)",
+        "name": "Noctua Data B2B Actor Suite Overview (v2.4 — 9 Engines)",
         "description": "Capabilities, built-in index coverage, pricing tiers, ecosystem links, and Public Task landing pages for all 9 Noctua Data MCP tools.",
         "mimeType": "application/json",
     },

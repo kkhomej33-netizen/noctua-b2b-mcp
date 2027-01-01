@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "noctua-b2b-mcp"
-version = "2.3.0"
+version = "2.4.0"
 description = "Official zero-dependency MCP server for Noctua Data B2B GTM & Competitive Monitoring: YouTube Channel & Newest Comments Buyer-Intent Radar, 68K+ Shopify/WooCommerce Store Leads, Google Ads Transparency Monitor, Google Play & Apple App Store Churn Reviews, SEC EDGAR Form D & XBRL Filings, 6.4K+ Y Combinator Startups, Workday Jobs, and Multi-ATS Hiring Signal APIs"
 readme = "README.md"
 license = "MIT"
