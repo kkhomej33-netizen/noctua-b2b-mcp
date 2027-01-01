@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Noctua Data 官方轻量 MCP Server 网关 (v2.2.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
-桥接 NOCTUA 八大 Apify 云端 B2B 与竞品监控引擎（含 Google Ads 透明度与双端应用商店评论）与 22 个公开预配置 Public Task 模板。
+"""Noctua Data 官方轻量 MCP Server 网关 (v2.3.0)：零外部依赖实现标准 MCP JSON-RPC 2.0 协议，
+桥接 NOCTUA 九大 Apify 云端 B2B 与竞品监控引擎（含 Google Ads 透明度、双端应用商店评论与 YouTube 频道/评论买意雷达）与 26 个公开预配置 Public Task 模板。
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ import urllib.request
 from typing import Any
 
 SERVER_NAME = "noctua-b2b-mcp"
-SERVER_VERSION = "2.2.0"
+SERVER_VERSION = "2.3.0"
 SUPPORTED_PROTOCOLS = ("2025-06-18", "2025-03-26", "2024-11-05", "2024-10-07")
 
 # 免费开源生态与实时基准站点链接
@@ -27,9 +27,10 @@ ECOSYSTEM_LINKS: dict[str, str] = {
     "automationBlueprints": "https://github.com/kkhomej33-netizen/noctua-automation-blueprints",
     "googleAdsAlertsAction": "https://github.com/kkhomej33-netizen/google-ads-competitor-slack-alerts",
     "appStoreChurnRadarAction": "https://github.com/kkhomej33-netizen/app-store-churn-radar",
+    "youtubeBuyerIntentAlertsAction": "https://github.com/kkhomej33-netizen/youtube-buyer-intent-alerts",
 }
 
-# MCP 工具名称到 Apify 云端八舰 Actor Slug 的映射表（严格保留旧 6 舰向后兼容，纯增量追加 2 艘竞品监控新舰）
+# MCP 工具名称到 Apify 云端九舰 Actor Slug 的映射表（严格保留旧 8 舰向后兼容，纯增量追加 YouTube 第 9 舰）
 ACTOR_ENDPOINTS: dict[str, str] = {
     "search_ats_jobs": "kkhome~unified-ats-jobs",
     "discover_ecommerce_store_leads": "kkhome~store-tech-leads",
@@ -39,9 +40,10 @@ ACTOR_ENDPOINTS: dict[str, str] = {
     "search_yc_startups": "kkhome~yc-startup-founder-leads",
     "monitor_google_ads_transparency": "kkhome~google-ads-transparency-scraper",
     "monitor_app_store_reviews": "kkhome~google-play-reviews-scraper",
+    "monitor_youtube_channels_comments": "kkhome~youtube-channel-comments-monitor",
 }
 
-# 22 个已正式上线公开预配置 Apify Public Task 模板元数据（旧 6 舰 14 个 + 双新舰 8 个，全部与线上一致）
+# 26 个已正式上线公开预配置 Apify Public Task 模板元数据（旧 8 舰 22 个 + YouTube 新舰 4 个，全部与线上一致）
 PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
     {
         "id": "us-shopify-woocommerce-klaviyo-emails",
@@ -510,6 +512,91 @@ PUBLIC_TASKS_SPEC: list[dict[str, Any]] = [
             "maxReviews": 50,
         },
     },
+    {
+        "id": "youtube-channel-videos-monitor",
+        "title": "YouTube Channel New Videos Monitor (Incremental onlyNewVideos)",
+        "mcpTool": "monitor_youtube_channels_comments",
+        "actor": "kkhome/youtube-channel-comments-monitor",
+        "taskId": "W9xxF2J1ayrCVdPX2",
+        "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-channel-videos-monitor",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/W9xxF2J1ayrCVdPX2/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.50,
+        "recommendedPayload": {
+            "channels": ["@GoogleDevelopers", "@OpenAI"],
+            "maxVideosPerChannel": 30,
+            "includeComments": False,
+            "onlyNewVideos": True,
+            "stateKey": "channel-uploads-daily",
+        },
+    },
+    {
+        "id": "youtube-comments-newest-scraper",
+        "title": "YouTube Comments Scraper — Newest First (256MB, from $0.45/1K)",
+        "mcpTool": "monitor_youtube_channels_comments",
+        "actor": "kkhome/youtube-channel-comments-monitor",
+        "taskId": "v3ZA54eDdb7UfzigW",
+        "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-comments-newest-scraper",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/v3ZA54eDdb7UfzigW/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 0.80,
+        "recommendedPayload": {
+            "channels": ["@GoogleDevelopers"],
+            "maxVideosPerChannel": 5,
+            "includeComments": True,
+            "maxVideosWithComments": 2,
+            "maxCommentsPerVideo": 60,
+            "commentSort": "newest",
+            "signalFilter": "all",
+        },
+    },
+    {
+        "id": "youtube-buyer-intent-lead-radar",
+        "title": "YouTube Buyer-Intent Comment Lead Radar (Zero-LLM Scoring)",
+        "mcpTool": "monitor_youtube_channels_comments",
+        "actor": "kkhome/youtube-channel-comments-monitor",
+        "taskId": "RZbK8avvX4ZflSmh4",
+        "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-buyer-intent-lead-radar",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/RZbK8avvX4ZflSmh4/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.50,
+        "recommendedPayload": {
+            "channels": ["@GoogleDevelopers"],
+            "maxVideosPerChannel": 10,
+            "includeComments": True,
+            "maxVideosWithComments": 3,
+            "maxCommentsPerVideo": 80,
+            "commentSort": "newest",
+            "signalFilter": "buyer_intent",
+            "minUrgencyScore": 45,
+            "onlyNewComments": True,
+            "stateKey": "buyer-intent-leads",
+        },
+    },
+    {
+        "id": "youtube-competitor-pain-monitor",
+        "title": "YouTube Competitor Channel & Pain-Point Alert Monitor",
+        "mcpTool": "monitor_youtube_channels_comments",
+        "actor": "kkhome/youtube-channel-comments-monitor",
+        "taskId": "oU4oy8baCYaGz1zML",
+        "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+        "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-competitor-pain-monitor",
+        "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/oU4oy8baCYaGz1zML/run-sync-get-dataset-items",
+        "pricingUsdPer1K": 1.50,
+        "recommendedPayload": {
+            "channels": ["@GoogleDevelopers"],
+            "maxVideosPerChannel": 10,
+            "includeComments": True,
+            "maxVideosWithComments": 3,
+            "maxCommentsPerVideo": 80,
+            "commentSort": "newest",
+            "signalFilter": "pain_point",
+            "minUrgencyScore": 35,
+            "onlyNewVideos": True,
+            "onlyNewComments": True,
+            "stateKey": "competitor-pain-radar",
+        },
+    },
 ]
 
 # 按 MCP 工具映射首个旗舰 Public Task，同时按任务 ID 建立索引以便精准引用
@@ -519,7 +606,7 @@ for _task_item in PUBLIC_TASKS_SPEC:
     _TOOL_TO_TASK.setdefault(_task_item["mcpTool"], _task_item)
     _TASK_BY_ID[_task_item["id"]] = _task_item
 
-# 暴露给 MCP 客户端与自省扫描器的八大工具及完整安全注解
+# 暴露给 MCP 客户端与自省扫描器的九大工具及完整安全注解
 TOOLS_SPEC: list[dict[str, Any]] = [
     {
         "name": "search_ats_jobs",
@@ -1388,9 +1475,131 @@ TOOLS_SPEC: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "monitor_youtube_channels_comments",
+        "description": (
+            "Fast 256 MB pure-HTTP YouTube Innertube monitor for public channel uploads and Newest-sorted comments "
+            "(zero headless browser, zero YouTube API quota). Supports @handles, UC... IDs, channel URLs, direct video URLs, "
+            "and mixed startUrls — enriched with zero-LLM deterministic signal tagging (buyer_intent, pain_point, "
+            "feature_request, question) + 0-100 urgencyScore and Named KVS incremental deduplication "
+            "(onlyNewVideos / onlyNewComments). Standard extraction $0.80->$0.45/1K; incremental monitoring $1.50->$0.90/1K (+$0.002 start; Free tier capped at 2 channels / 20 videos / 30 comments)."
+        ),
+        "annotations": {
+            "title": "Monitor YouTube Channels & Newest Comments (Buyer-Intent & Pain Radar)",
+            "readOnlyHint": True,
+            "destructiveHint": False,
+            "idempotentHint": True,
+            "openWorldHint": True,
+        },
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "channels": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "One or more public YouTube channels as @handles (e.g. '@GoogleDevelopers'), channel IDs ('UC_x5XG1OV2P6uZZ5FSM9Ttw'), or channel URLs ('https://www.youtube.com/@GoogleDevelopers'). When all targets are empty, automatically falls back to @GoogleDevelopers (10 latest videos).",
+                    "default": [],
+                },
+                "videoUrls": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "Optional direct YouTube video URLs (watch?v=, youtu.be/, shorts/, live/) or 11-character video IDs to extract Newest/Top comments directly without listing a channel first.",
+                    "default": [],
+                },
+                "startUrls": {
+                    "type": "array",
+                    "items": {
+                        "anyOf": [
+                            {"type": "string"},
+                            {"type": "object", "properties": {"url": {"type": "string"}}},
+                        ]
+                    },
+                    "description": "Optional Apify RequestList-style URLs (channel URLs or video URLs). Automatically routed to channel video listing or direct comment extraction.",
+                    "default": [],
+                },
+                "maxVideosPerChannel": {
+                    "type": "integer",
+                    "description": "Maximum number of latest public videos to fetch per channel (paginates automatically via Innertube continuation tokens). Free Apify tier is capped at 20 videos total per run.",
+                    "minimum": 1,
+                    "maximum": 500,
+                    "default": 20,
+                },
+                "includeComments": {
+                    "type": "boolean",
+                    "description": "When enabled, also fetches public comments for the latest videos discovered from each channel (up to maxVideosWithComments per channel). Direct videoUrls always fetch comments.",
+                    "default": False,
+                },
+                "maxVideosWithComments": {
+                    "type": "integer",
+                    "description": "Limits how many of the latest videos per channel will have their comments extracted when includeComments is true (keeps runs fast and cost-predictable).",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 3,
+                },
+                "maxCommentsPerVideo": {
+                    "type": "integer",
+                    "description": "Maximum top-level comments to extract per video (paginates via Innertube continuation tokens). Free Apify tier is capped at 30 comments total per run.",
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 40,
+                },
+                "commentSort": {
+                    "type": "string",
+                    "enum": ["newest", "top"],
+                    "description": "Sort order read dynamically from YouTube sortFilterSubMenuRenderer. Use 'newest' for real-time buyer-intent and pain-point monitoring, or 'top' for highest-engagement comments.",
+                    "default": "newest",
+                },
+                "signalFilter": {
+                    "type": "string",
+                    "enum": ["all", "any_signal", "buyer_intent", "pain_point", "feature_request", "question"],
+                    "description": "Optionally emit only comments matching a specific zero-LLM deterministic signal tag (buyer_intent, pain_point, feature_request, question, or any_signal).",
+                    "default": "all",
+                },
+                "minUrgencyScore": {
+                    "type": "integer",
+                    "description": "Filter emitted comments to those with urgencyScore >= threshold (0 returns all comments; 45+ surfaces high-intent leads and acute pain points).",
+                    "minimum": 0,
+                    "maximum": 100,
+                    "default": 0,
+                },
+                "onlyNewVideos": {
+                    "type": "boolean",
+                    "description": "Persist seen videoIds in Apify Named Key-Value Store across scheduled runs and emit only newly published videos (billed as monitored-item).",
+                    "default": False,
+                },
+                "onlyNewComments": {
+                    "type": "boolean",
+                    "description": "Persist seen commentIds in Apify Named Key-Value Store across scheduled runs and emit only freshly posted comments (billed as monitored-item).",
+                    "default": False,
+                },
+                "stateKey": {
+                    "type": "string",
+                    "description": "Unique monitor key inside the Named Key-Value Store for isolating deduplication state across different competitor campaigns or clients.",
+                    "default": "default",
+                },
+                "stateStoreName": {
+                    "type": "string",
+                    "description": "Apify Named Key-Value Store used to persist seen videoIds and commentIds across runs.",
+                    "default": "youtube-monitor-state",
+                },
+                "maxTotalBytes": {
+                    "type": "integer",
+                    "description": "Hard per-run wire bandwidth cap in bytes (default 16 MB) to guarantee predictable, ultra-low proxy and compute cost.",
+                    "minimum": 65536,
+                    "maximum": 104857600,
+                    "default": 16777216,
+                },
+                "proxyConfiguration": {
+                    "type": "object",
+                    "description": "Optional Apify Proxy settings (e.g. Residential) for high-volume cloud workloads. Direct HTTP runs first with zero proxy overhead when disabled.",
+                    "default": {"useApifyProxy": False},
+                },
+            },
+        },
+    },
 ]
 
-# 内置八大高价值 GTM 与竞品监控工作流提示词模板（覆盖全部 8 艘云端引擎与核心 Public Task 场景）
+# 内置九大高价值 GTM 与竞品监控工作流提示词模板（覆盖全部 9 艘云端引擎与核心 Public Task 场景）
 PROMPTS_SPEC: list[dict[str, Any]] = [
     {
         "name": "competitor-churn-displacement",
@@ -1511,27 +1720,48 @@ PROMPTS_SPEC: list[dict[str, Any]] = [
             },
         ],
     },
+    {
+        "name": "hunt_youtube_buyer_intent_leads",
+        "description": "Scan newest YouTube comments across target creator or competitor channels to surface high-urgency buyer_intent leads (pricing, links, alternatives) and acute pain_point opportunities with Named KVS onlyNewComments deduplication.",
+        "arguments": [
+            {
+                "name": "channels",
+                "description": "Comma-separated YouTube @handles, UC... channel IDs, or channel URLs (e.g. '@GoogleDevelopers,@OpenAI')",
+                "required": True,
+            },
+            {
+                "name": "signal_filter",
+                "description": "Signal focus: 'buyer_intent' (default), 'pain_point', 'any_signal', 'feature_request', 'question', or 'all'",
+                "required": False,
+            },
+            {
+                "name": "min_urgency_score",
+                "description": "Minimum deterministic urgencyScore 0-100 (default: 45 for buyer_intent, 35 for pain_point)",
+                "required": False,
+            },
+        ],
+    },
 ]
 
-# 暴露给 MCP 客户端的自省资源目录（含完整 8 舰概览与 22 个 Public Task 预设模板）
+# 暴露给 MCP 客户端的自省资源目录（含完整 9 舰概览与 26 个 Public Task 预设模板）
 RESOURCES_SPEC: list[dict[str, Any]] = [
     {
         "uri": "noctua://catalog/overview",
-        "name": "Noctua Data B2B Actor Suite Overview (v2.2 — 8 Engines)",
-        "description": "Capabilities, built-in index coverage, pricing tiers, ecosystem links, and Public Task landing pages for all 8 Noctua Data MCP tools.",
+        "name": "Noctua Data B2B Actor Suite Overview (v2.3 — 9 Engines)",
+        "description": "Capabilities, built-in index coverage, pricing tiers, ecosystem links, and Public Task landing pages for all 9 Noctua Data MCP tools.",
         "mimeType": "application/json",
     },
     {
         "uri": "noctua://catalog/public-tasks",
-        "name": "Noctua Data 22 Pre-Configured Public Task Templates",
-        "description": "Ready-to-run Apify Public Task IDs across all 8 Noctua engines (14 legacy GTM presets + 8 Google Ads Transparency & Dual App Store Reviews presets), Store landing URLs, sync API endpoints, and recommended JSON payloads.",
+        "name": "Noctua Data 26 Pre-Configured Public Task Templates",
+        "description": "Ready-to-run Apify Public Task IDs across all 9 Noctua engines (14 legacy GTM presets + 8 Google Ads & Dual App Store presets + 4 YouTube Channel & Comments presets), Store landing URLs, sync API endpoints, and recommended JSON payloads.",
         "mimeType": "application/json",
     },
 ]
 
 
 def _build_overview_catalog() -> dict[str, Any]:
-    """构造 `noctua://catalog/overview` 资源的结构化 JSON 概览（含八舰能力与生态互链）。"""
+    """构造 `noctua://catalog/overview` 资源的结构化 JSON 概览（含九舰能力与生态互链）。"""
     return {
         "provider": "Noctua Data",
         "serverVersion": SERVER_VERSION,
@@ -1594,6 +1824,13 @@ def _build_overview_catalog() -> dict[str, Any]:
                 "coverage": "Dual-store Google Play & Apple App Store reviews via pure HTTP with 7 zero-LLM multilingual painTags, version crash regression summaries & cross-run onlyNewReviews",
                 "pricingUsdPer1K": 0.30,
                 "publicTaskUrl": _TOOL_TO_TASK["monitor_app_store_reviews"]["taskUrl"],
+            },
+            {
+                "tool": "monitor_youtube_channels_comments",
+                "actor": "kkhome/youtube-channel-comments-monitor",
+                "coverage": "256 MB pure-HTTP YouTube Innertube monitor for public channel uploads & Newest-sorted comments with zero-LLM buyer_intent/pain_point urgencyScore (0-100) & Named KVS onlyNewVideos/onlyNewComments",
+                "pricingUsdPer1K": 0.80,
+                "publicTaskUrl": _TOOL_TO_TASK["monitor_youtube_channels_comments"]["taskUrl"],
             },
         ],
     }
@@ -1815,6 +2052,37 @@ def handle_rpc_request(msg: dict[str, Any]) -> dict[str, Any] | None:
                 f"maxReviews=100. Break down complaint volume across Google Play vs Apple App Store, rank top "
                 f"painTags (crash_bug, billing_subscription, login_auth, performance_lag), and flag any appVersion "
                 f"showing crash regression spikes with representative user quotes. "
+                f"Reference Public Task template: {task_url}"
+            )
+        elif p_name == "hunt_youtube_buyer_intent_leads":
+            raw_channels = str(p_args.get("channels") or "@GoogleDevelopers").strip()
+            channel_list = [c.strip() for c in raw_channels.split(",") if c.strip()] or ["@GoogleDevelopers"]
+            sig_filter = str(p_args.get("signal_filter") or "buyer_intent").strip().lower()
+            valid_yt_signals = {"all", "any_signal", "buyer_intent", "pain_point", "feature_request", "question"}
+            if sig_filter not in valid_yt_signals:
+                sig_filter = "buyer_intent"
+            default_urgency = 35 if sig_filter == "pain_point" else 0 if sig_filter == "all" else 45
+            raw_urgency = p_args.get("min_urgency_score")
+            try:
+                min_urgency = max(0, min(int(raw_urgency), 100)) if raw_urgency not in (None, "") else default_urgency
+            except (TypeError, ValueError):
+                min_urgency = default_urgency
+            task_key = (
+                "youtube-competitor-pain-monitor"
+                if sig_filter == "pain_point"
+                else "youtube-comments-newest-scraper"
+                if sig_filter == "all"
+                else "youtube-buyer-intent-lead-radar"
+            )
+            task_url = _TASK_BY_ID[task_key]["taskUrl"]
+            text = (
+                f"Use monitor_youtube_channels_comments with channels={channel_list}, maxVideosPerChannel=10, "
+                f"includeComments=true, maxVideosWithComments=3, maxCommentsPerVideo=80, commentSort='newest', "
+                f"signalFilter='{sig_filter}', minUrgencyScore={min_urgency}, onlyNewVideos=true, "
+                f"onlyNewComments=true, stateKey='youtube-buyer-intent-radar'. Rank the resulting leads by "
+                f"urgencyScore descending, separate high-intent buyer_intent comments (pricing, purchase links, "
+                f"alternatives) from acute competitor pain_point complaints, include author, videoUrl, "
+                f"matchedKeywords, and draft concise non-spammy outreach angles. "
                 f"Reference Public Task template: {task_url}"
             )
         else:

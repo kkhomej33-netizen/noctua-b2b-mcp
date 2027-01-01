@@ -1,4 +1,4 @@
-"""Noctua B2B MCP Server v2.2.0 全链路协议、八舰工具、22 个 Public Task 与 Schema 精确校验测试套件。"""
+"""Noctua B2B MCP Server v2.3.0 全链路协议、九舰工具、26 个 Public Task 与 Schema 精确校验测试套件。"""
 
 from __future__ import annotations
 
@@ -31,9 +31,13 @@ LEGACY_SIX_TOOLS = {
     "search_yc_startups",
 }
 
-EXPECTED_TOOLS = LEGACY_SIX_TOOLS | {
+LEGACY_EIGHT_TOOLS = LEGACY_SIX_TOOLS | {
     "monitor_google_ads_transparency",
     "monitor_app_store_reviews",
+}
+
+EXPECTED_TOOLS = LEGACY_EIGHT_TOOLS | {
+    "monitor_youtube_channels_comments",
 }
 
 EXPECTED_PROMPTS = {
@@ -45,6 +49,7 @@ EXPECTED_PROMPTS = {
     "yc-hiring-startups-outbound",
     "audit_competitor_google_ads",
     "triage_app_store_churn_reviews",
+    "hunt_youtube_buyer_intent_leads",
 }
 
 EXPECTED_PUBLIC_TASK_IDS = {
@@ -63,7 +68,7 @@ EXPECTED_PUBLIC_TASK_IDS = {
     "wA35NC9DNszANfB0R",
     "CMIO9N4LDO5y97JWn",
     "qsdg44hytsyiAQbHu",
-    # 双新舰 8 个 Public Tasks（v2.2 纯增量追加）
+    # 双新舰 8 个 Public Tasks（v2.2 严格向后兼容）
     "LJrK34ihSRP4vanee",
     "M5W1Yqc1eBkfUCd0E",
     "03KG4lhBHjAr6US9l",
@@ -72,11 +77,16 @@ EXPECTED_PUBLIC_TASK_IDS = {
     "JG6D9qG0VCrRzFr8k",
     "mTlVacnNV8Uep6T9T",
     "Gb95CWE9iOrreyQwn",
+    # YouTube 第 9 舰 4 个 Public Tasks（v2.3 纯增量追加）
+    "W9xxF2J1ayrCVdPX2",
+    "v3ZA54eDdb7UfzigW",
+    "RZbK8avvX4ZflSmh4",
+    "oU4oy8baCYaGz1zML",
 }
 
 
-def test_initialize_ping_and_eight_tools() -> None:
-    """验证 initialize 握手、ping、通知静默与全部 8 个 MCP 工具声明（含旧 6 工具向后兼容）。"""
+def test_initialize_ping_and_nine_tools() -> None:
+    """验证 initialize 握手、ping、通知静默与全部 9 个 MCP 工具声明（含旧 8 工具 100% 向后兼容）。"""
     init_resp = server.handle_rpc_request(
         {
             "jsonrpc": "2.0",
@@ -87,7 +97,7 @@ def test_initialize_ping_and_eight_tools() -> None:
     )
     assert init_resp is not None
     assert init_resp["result"]["protocolVersion"] == "2025-03-26"
-    assert init_resp["result"]["serverInfo"]["version"] == "2.2.0"
+    assert init_resp["result"]["serverInfo"]["version"] == "2.3.0"
 
     ping_resp = server.handle_rpc_request({"jsonrpc": "2.0", "id": 2, "method": "ping"})
     assert ping_resp == {"jsonrpc": "2.0", "id": 2, "result": {}}
@@ -98,9 +108,9 @@ def test_initialize_ping_and_eight_tools() -> None:
     tools_resp = server.handle_rpc_request({"jsonrpc": "2.0", "id": 3, "method": "tools/list"})
     assert tools_resp is not None
     tools = tools_resp["result"]["tools"]
-    assert len(tools) == 8
+    assert len(tools) == 9
     by_name = {t["name"]: t for t in tools}
-    assert LEGACY_SIX_TOOLS <= set(by_name)
+    assert LEGACY_EIGHT_TOOLS <= set(by_name)
     assert set(by_name) == EXPECTED_TOOLS
 
     # 校验所有工具具备只读安全注解
@@ -220,6 +230,41 @@ def test_sec_edgar_and_yc_exact_input_schemas() -> None:
     assert "crash_bug" in rev_props["painTagFilter"]["enum"]
     assert rev_props["includeAppDetails"]["default"] is True
 
+    # 3b. 第 9 舰 YouTube 频道与评论监控核心字段、枚举、边界与默认值校验
+    yt_props = by_name["monitor_youtube_channels_comments"]["inputSchema"]["properties"]
+    assert {
+        "channels",
+        "videoUrls",
+        "startUrls",
+        "maxVideosPerChannel",
+        "includeComments",
+        "maxVideosWithComments",
+        "maxCommentsPerVideo",
+        "commentSort",
+        "signalFilter",
+        "minUrgencyScore",
+        "onlyNewVideos",
+        "onlyNewComments",
+        "stateKey",
+        "stateStoreName",
+        "maxTotalBytes",
+        "proxyConfiguration",
+    } == set(yt_props)
+    assert yt_props["commentSort"]["enum"] == ["newest", "top"]
+    assert yt_props["commentSort"]["default"] == "newest"
+    assert yt_props["signalFilter"]["enum"] == [
+        "all",
+        "any_signal",
+        "buyer_intent",
+        "pain_point",
+        "feature_request",
+        "question",
+    ]
+    assert yt_props["minUrgencyScore"]["minimum"] == 0 and yt_props["minUrgencyScore"]["maximum"] == 100
+    assert yt_props["onlyNewVideos"]["default"] is False
+    assert yt_props["onlyNewComments"]["default"] is False
+    assert yt_props["stateStoreName"]["default"] == "youtube-monitor-state"
+
     # 4. 若在主仓库内运行，与真实 Actor 的 input_schema.json 执行逐字段类型/枚举/边界交叉强校验
     actor_schema_pairs = [
         ("search_sec_edgar_funding", REPO_ROOT / "actors" / "sec-edgar-funding-leads" / ".actor" / "input_schema.json"),
@@ -231,6 +276,10 @@ def test_sec_edgar_and_yc_exact_input_schemas() -> None:
         (
             "monitor_app_store_reviews",
             REPO_ROOT / "actors" / "google-play-reviews-scraper" / ".actor" / "input_schema.json",
+        ),
+        (
+            "monitor_youtube_channels_comments",
+            REPO_ROOT / "actors" / "youtube-channel-comments-monitor" / ".actor" / "input_schema.json",
         ),
     ]
     for tool_name, schema_path in actor_schema_pairs:
@@ -252,12 +301,12 @@ def test_sec_edgar_and_yc_exact_input_schemas() -> None:
                 assert spec["default"] == src["default"], f"{tool_name}.{key} default mismatch"
 
 
-def test_eight_prompts_and_two_resources() -> None:
-    """验证全部 8 个工作流 Prompt 模板与 2 个 MCP Resources（含 22 个 Public Task 同步校验）。"""
+def test_nine_prompts_and_two_resources() -> None:
+    """验证全部 9 个工作流 Prompt 模板与 2 个 MCP Resources（含 26 个 Public Task 同步校验）。"""
     p_list = server.handle_rpc_request({"jsonrpc": "2.0", "id": 10, "method": "prompts/list"})
     assert p_list is not None
     p_names = {p["name"] for p in p_list["result"]["prompts"]}
-    assert len(p_names) == 8
+    assert len(p_names) == 9
     assert p_names == EXPECTED_PROMPTS
 
     # 逐一调用全部 8 个 Prompt（含旧 6 个回归 + 新 2 个竞品广告/双端差评模板及分支）
@@ -334,6 +383,28 @@ def test_eight_prompts_and_two_resources() -> None:
                 "app-version-crash-regression-monitor",
             ],
         ),
+        (
+            "hunt_youtube_buyer_intent_leads",
+            {"channels": "@GoogleDevelopers,@OpenAI", "signal_filter": "buyer_intent", "min_urgency_score": 45},
+            [
+                "monitor_youtube_channels_comments",
+                "commentSort='newest'",
+                "signalFilter='buyer_intent'",
+                "minUrgencyScore=45",
+                "onlyNewComments=true",
+                "youtube-buyer-intent-lead-radar",
+            ],
+        ),
+        (
+            "hunt_youtube_buyer_intent_leads",
+            {"channels": "@GoogleDevelopers", "signal_filter": "pain_point"},
+            [
+                "monitor_youtube_channels_comments",
+                "signalFilter='pain_point'",
+                "minUrgencyScore=35",
+                "youtube-competitor-pain-monitor",
+            ],
+        ),
     ]
     for idx, (p_name, p_args, expected_substrings) in enumerate(prompt_cases, start=100):
         resp = server.handle_rpc_request(
@@ -371,11 +442,15 @@ def test_eight_prompts_and_two_resources() -> None:
     )
     assert overview_read is not None
     overview = json.loads(overview_read["result"]["contents"][0]["text"])
-    assert overview["serverVersion"] == "2.2.0"
+    assert overview["serverVersion"] == "2.3.0"
     assert {t["tool"] for t in overview["tools"]} == EXPECTED_TOOLS
     assert overview["ecosystemLinks"]["openDataIndex"] == "https://kkhomej33-netizen.github.io/noctua-open-index/"
     assert overview["ecosystemLinks"]["openSourceCli"] == "https://github.com/kkhomej33-netizen/noctua-ecom-cli"
     assert overview["ecosystemLinks"]["automationBlueprints"] == "https://github.com/kkhomej33-netizen/noctua-automation-blueprints"
+    assert (
+        overview["ecosystemLinks"]["youtubeBuyerIntentAlertsAction"]
+        == "https://github.com/kkhomej33-netizen/youtube-buyer-intent-alerts"
+    )
 
     tasks_read = server.handle_rpc_request(
         {
@@ -387,7 +462,7 @@ def test_eight_prompts_and_two_resources() -> None:
     )
     assert tasks_read is not None
     parsed = json.loads(tasks_read["result"]["contents"][0]["text"])
-    assert parsed["totalCount"] == 22
+    assert parsed["totalCount"] == 26
     task_ids = {t["taskId"] for t in parsed["publicTasks"]}
     assert task_ids == EXPECTED_PUBLIC_TASK_IDS
 
@@ -406,8 +481,8 @@ def test_eight_prompts_and_two_resources() -> None:
     assert bad_res is not None and bad_res["error"]["code"] == -32602
 
 
-def test_missing_token_returns_guidance_for_all_eight_tools(monkeypatch: pytest.MonkeyPatch) -> None:
-    """验证缺失 APIFY_TOKEN 调用全部 8 个工具时均返回对应 Actor 与 Public Task 清晰指引。"""
+def test_missing_token_returns_guidance_for_all_nine_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    """验证缺失 APIFY_TOKEN 调用全部 9 个工具时均返回对应 Actor 与 Public Task 清晰指引。"""
     monkeypatch.delenv("APIFY_TOKEN", raising=False)
     monkeypatch.delenv("APIFY_API_TOKEN", raising=False)
 
@@ -425,6 +500,10 @@ def test_missing_token_returns_guidance_for_all_eight_tools(monkeypatch: pytest.
         "monitor_app_store_reviews": (
             "kkhome/google-play-reviews-scraper",
             "google-play-1-to-3-star-churn-monitor",
+        ),
+        "monitor_youtube_channels_comments": (
+            "kkhome/youtube-channel-comments-monitor",
+            "youtube-channel-videos-monitor",
         ),
     }
 
@@ -585,6 +664,37 @@ def test_new_fleet_tools_route_against_mock_apify_api(monkeypatch: pytest.Monkey
         assert "kkhome~google-play-reviews-scraper/run-sync-get-dataset-items" in captured_calls[-1]["path"]
         assert captured_calls[-1]["body"]["onlyNewReviews"] is True
         assert captured_calls[-1]["body"]["apps"] == ["com.spotify.music", "324684580"]
+
+        # 6. 第 9 舰：YouTube 频道与最新评论买意雷达路由与增量参数透传校验
+        yt_resp = server.handle_rpc_request(
+            {
+                "jsonrpc": "2.0",
+                "id": 29,
+                "method": "tools/call",
+                "params": {
+                    "name": "monitor_youtube_channels_comments",
+                    "arguments": {
+                        "channels": ["@GoogleDevelopers", "@OpenAI"],
+                        "maxVideosPerChannel": 10,
+                        "includeComments": True,
+                        "maxVideosWithComments": 3,
+                        "maxCommentsPerVideo": 60,
+                        "commentSort": "newest",
+                        "signalFilter": "buyer_intent",
+                        "minUrgencyScore": 45,
+                        "onlyNewVideos": True,
+                        "onlyNewComments": True,
+                        "stateKey": "yt-buyer-radar",
+                    },
+                },
+            }
+        )
+        assert yt_resp is not None and yt_resp["result"]["isError"] is False
+        assert "kkhome~youtube-channel-comments-monitor/run-sync-get-dataset-items" in captured_calls[-1]["path"]
+        assert captured_calls[-1]["body"]["onlyNewVideos"] is True
+        assert captured_calls[-1]["body"]["onlyNewComments"] is True
+        assert captured_calls[-1]["body"]["signalFilter"] == "buyer_intent"
+        assert captured_calls[-1]["body"]["minUrgencyScore"] == 45
     finally:
         srv.shutdown()
         srv.server_close()
@@ -614,9 +724,9 @@ def test_stdio_ndjson_and_content_length_framing() -> None:
     )
     lines = [json.loads(line) for line in proc.stdout.decode("utf-8").splitlines() if line.strip()]
     assert len(lines) == 3
-    assert lines[0]["result"]["serverInfo"]["version"] == "2.2.0"
-    assert len(lines[1]["result"]["tools"]) == 8
-    assert len(lines[2]["result"]["prompts"]) == 8
+    assert lines[0]["result"]["serverInfo"]["version"] == "2.3.0"
+    assert len(lines[1]["result"]["tools"]) == 9
+    assert len(lines[2]["result"]["prompts"]) == 9
 
     # 2. Content-Length 帧验证
     req_bytes = json.dumps({"jsonrpc": "2.0", "id": 9, "method": "resources/list"}).encode("utf-8")
@@ -639,7 +749,7 @@ def test_stdio_ndjson_and_content_length_framing() -> None:
 def test_packaging_configs_and_readme_crosslinks() -> None:
     """验证 pyproject.toml、Dockerfile、glama.json、claude_desktop_config.json 与 README 生态互链完整合法。"""
     pyproject = tomllib.loads((ROOT_DIR / "pyproject.toml").read_text(encoding="utf-8"))
-    assert pyproject["project"]["version"] == "2.2.0"
+    assert pyproject["project"]["version"] == "2.3.0"
     assert pyproject["project"]["dependencies"] == []
 
     dockerfile = (ROOT_DIR / "Dockerfile").read_text(encoding="utf-8")
@@ -660,6 +770,7 @@ def test_packaging_configs_and_readme_crosslinks() -> None:
         "kkhome/yc-startup-founder-leads",
         "kkhome/google-ads-transparency-scraper",
         "kkhome/google-play-reviews-scraper",
+        "kkhome/youtube-channel-comments-monitor",
     ):
         assert slug in actors_arg
 
@@ -668,6 +779,7 @@ def test_packaging_configs_and_readme_crosslinks() -> None:
         "https://kkhomej33-netizen.github.io/noctua-open-index/",
         "https://github.com/kkhomej33-netizen/noctua-ecom-cli",
         "https://github.com/kkhomej33-netizen/noctua-automation-blueprints",
+        "https://github.com/kkhomej33-netizen/youtube-buyer-intent-alerts",
         "https://apify.com/kkhome/sec-edgar-funding-leads",
         "https://apify.com/kkhome/yc-startup-founder-leads",
         "https://apify.com/kkhome/yc-startup-founder-leads/examples/us-yc-ai-startups-verified-emails-tech",
@@ -681,6 +793,11 @@ def test_packaging_configs_and_readme_crosslinks() -> None:
         "https://apify.com/kkhome/google-play-reviews-scraper/apple-app-store-competitor-reviews",
         "https://apify.com/kkhome/google-play-reviews-scraper/ios-android-dual-store-pain-tracker",
         "https://apify.com/kkhome/google-play-reviews-scraper/app-version-crash-regression-monitor",
+        "https://apify.com/kkhome/youtube-channel-comments-monitor",
+        "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-channel-videos-monitor",
+        "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-comments-newest-scraper",
+        "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-buyer-intent-lead-radar",
+        "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-competitor-pain-monitor",
     ):
         assert required_url in readme
     assert "68,100+" in readme

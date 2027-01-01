@@ -1,4 +1,4 @@
-# Noctua B2B Data & GTM MCP Server (v2.2)
+# Noctua B2B Data & GTM MCP Server (v2.3)
 
 [![noctua-b2b-mcp MCP server](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp/badges/score.svg)](https://glama.ai/mcp/servers/kkhomej33-netizen/noctua-b2b-mcp)
 [![M8ven Score](https://m8ven.ai/badge/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?v=f165697ca7aa681d53beed96cf5bb98b)](https://m8ven.ai/mcp/kkhomej33-netizen-noctua-b2b-mcp-102vhh?s=readme)
@@ -7,16 +7,17 @@
 
 <!-- APIFY_AFFILIATE_ANCHOR: append ?fpr=YOUR_ID to Apify links once Wise affiliate is active -->
 
-Official zero-dependency Model Context Protocol (MCP) server for **[Noctua Data](https://apify.com/kkhome)** — exposing **8 lightweight, browserless B2B intelligence & competitive monitoring engines**, **8 GTM/monitoring workflow prompts**, and **22 pre-configured Public Task presets** for **Claude Desktop**, **Claude Code**, **Cursor**, **Antigravity**, **Glama**, **Clay**, and **n8n** workflows.
+Official zero-dependency Model Context Protocol (MCP) server for **[Noctua Data](https://apify.com/kkhome)** — exposing **9 lightweight, browserless B2B intelligence & competitive monitoring engines**, **9 GTM/monitoring workflow prompts**, and **26 pre-configured Public Task presets** for **Claude Desktop**, **Claude Code**, **Cursor**, **Antigravity**, **Glama**, **Clay**, and **n8n** workflows.
 
 All cloud extraction engines execute on minimal **256 MB** serverless containers via official public APIs and clean SSR/RPC parsing, keeping platform compute overhead near **$0.00** with built-in cross-run deduplication.
 
 ---
 
-## Exposed MCP Tools (v2.2 — 8 Live B2B & Competitive Monitoring Engines)
+## Exposed MCP Tools (v2.3 — 9 Live B2B & Competitive Monitoring Engines)
 
 | MCP Tool | Underlying Cloud Engine | Built-In Verified Coverage | All-Inclusive PPE Rate |
 | :--- | :--- | :--- | :--- |
+| **`monitor_youtube_channels_comments`** *(New in v2.3)* | [`kkhome/youtube-channel-comments-monitor`](https://apify.com/kkhome/youtube-channel-comments-monitor) | **256 MB Pure-HTTP YouTube Innertube Engine**: monitors public channel uploads & auto-switches to `Newest`-sorted comments (`@handle`, `UC...` ID, channel/video URLs, `startUrls`) with zero-LLM deterministic `buyer_intent` / `pain_point` / `feature_request` / `question` tagging, `0–100` `urgencyScore` & Named KVS `onlyNewVideos`/`onlyNewComments` deduplication *(Free tier capped at 2 channels / 20 videos / 30 comments)* | **$0.80 -> $0.45 / 1K** videos/comments; **$1.50 -> $0.90 / 1K** monitored (`+$0.002` start) |
 | **`monitor_google_ads_transparency`** *(New in v2.2)* | [`kkhome/google-ads-transparency-scraper`](https://apify.com/kkhome/google-ads-transparency-scraper) | **Pure-HTTP Google Ads Transparency Center**: Search `TEXT`, Display `IMAGE`, and YouTube `VIDEO` ads by domain, batch domains, advertiser name, or `AR...` IDs across global + 27 EU DSA regions — with cross-run `onlyNewAds` KVS deduplication, EU DSA impression ranges & optional 64KB direct landing-page UTM/pixel audit | **$0.95 -> $0.65 / 1,000 ads** (`+$0.002` start, optional `+$0.001` landing) |
 | **`monitor_app_store_reviews`** *(New in v2.2)* | [`kkhome/google-play-reviews-scraper`](https://apify.com/kkhome/google-play-reviews-scraper) | **Dual-Store Google Play & Apple App Store Engine**: auto-detects Android package names, Apple numeric IDs, and store URLs into one unified schema with 7 zero-LLM multilingual `painTags`, version crash regression tracking & cross-run `onlyNewReviews` deduplication | **$0.30 / 1,000 reviews** (`+$0.003` start, `+$0.002` app detail) |
 | **`discover_ecommerce_store_leads`** *(Upgraded v2.0)* | [`kkhome/store-tech-leads`](https://apify.com/kkhome/store-tech-leads) | **68,100+ Active Stores** (`53,259` Shopify + `14,854` custom-domain WooCommerce) + live web niche search, Web Pixels 2.0 sandbox decoding, verified emails (incl. Cloudflare decode), 85+ SaaS apps, `isShopifyPlus` & monthly SaaS tech spend (`$/mo`) | **$2.00 / 1,000 stores** |
@@ -28,11 +29,20 @@ All cloud extraction engines execute on minimal **256 MB** serverless containers
 
 ---
 
-## 22 Pre-Configured One-Click Public Tasks (All Live on Apify Store)
+## 26 Pre-Configured One-Click Public Tasks (All Live on Apify Store)
 
 Test live sample output in one click in your browser or trigger directly via MCP Prompts (`prompts/list`) & MCP Resources (`noctua://catalog/public-tasks` / [`mcp/public_tasks.json`](mcp/public_tasks.json)):
 
-### New Competitive Ads & Mobile App Reviews Landing Pages (8 Public Tasks — v2.2)
+### New YouTube Channel & Newest Comments Buyer-Intent Radar (4 Public Tasks — v2.3)
+
+| Public Task Preset | MCP Tool | Task ID | One-Click Store Landing Page |
+| :--- | :--- | :--- | :--- |
+| **YouTube Channel New Videos Monitor (Incremental `onlyNewVideos`)** | `monitor_youtube_channels_comments` | `W9xxF2J1ayrCVdPX2` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-channel-videos-monitor) |
+| **YouTube Comments Scraper — Newest First (256MB, from $0.45/1K)** | `monitor_youtube_channels_comments` | `v3ZA54eDdb7UfzigW` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-comments-newest-scraper) |
+| **YouTube Buyer-Intent Comment Lead Radar (Zero-LLM Scoring)** | `monitor_youtube_channels_comments` | `RZbK8avvX4ZflSmh4` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-buyer-intent-lead-radar) |
+| **YouTube Competitor Channel & Pain-Point Alert Monitor** | `monitor_youtube_channels_comments` | `oU4oy8baCYaGz1zML` | [Run Public Task](https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-competitor-pain-monitor) |
+
+### Competitive Ads & Mobile App Reviews Landing Pages (8 Public Tasks — v2.2)
 
 | Public Task Preset | MCP Tool | Task ID | One-Click Store Landing Page |
 | :--- | :--- | :--- | :--- |
@@ -135,7 +145,7 @@ See [`mcp/claude_desktop_config.json`](mcp/claude_desktop_config.json):
         "-y",
         "@apify/actors-mcp-server",
         "--actors",
-        "kkhome/unified-ats-jobs,kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads,kkhome/google-ads-transparency-scraper,kkhome/google-play-reviews-scraper"
+        "kkhome/unified-ats-jobs,kkhome/store-tech-leads,kkhome/shopify-chrome-app-reviews,kkhome/workday-jobs-scraper,kkhome/sec-edgar-funding-leads,kkhome/yc-startup-founder-leads,kkhome/google-ads-transparency-scraper,kkhome/google-play-reviews-scraper,kkhome/youtube-channel-comments-monitor"
       ],
       "env": {
         "APIFY_TOKEN": "<YOUR_APIFY_TOKEN>"
@@ -155,6 +165,7 @@ Pair this MCP server with our free live benchmark portal, zero-dependency local 
 - **Zero-Dependency Open-Source CLI (`noctua-ecom-cli`)**: [github.com/kkhomej33-netizen/noctua-ecom-cli](https://github.com/kkhomej33-netizen/noctua-ecom-cli) — inspect any Shopify or WooCommerce store's tech stack, Web Pixels 2.0, monthly SaaS spend, and contact emails locally for **$0 without an API token** (`ecom-tech inspect beardbrand.com --json`), complete with an Agent `SKILL.md`.
 - **Production n8n & Make.com GTM Blueprints**: [github.com/kkhomej33-netizen/noctua-automation-blueprints](https://github.com/kkhomej33-netizen/noctua-automation-blueprints) — copy-paste recurring Clay, n8n, and Make.com automation templates with cross-run deduplication built in.
 - **Zero-Server MIT Daily Monitoring GitHub Actions**:
+  - [`youtube-buyer-intent-alerts`](https://github.com/kkhomej33-netizen/youtube-buyer-intent-alerts) — daily YouTube `buyer_intent` & competitor `pain_point` comment alerts to Slack, Discord, Feishu, and DingTalk using `onlyNewVideos: true` + `onlyNewComments: true`.
   - [`google-ads-competitor-slack-alerts`](https://github.com/kkhomej33-netizen/google-ads-competitor-slack-alerts) — daily competitor Google Ads alerts to Slack, Discord, Feishu, and DingTalk using `onlyNewAds: true`.
   - [`app-store-churn-radar`](https://github.com/kkhomej33-netizen/app-store-churn-radar) — daily Android + iOS 1-3 star churn & version crash regression alerts to Slack, Discord, Feishu, and DingTalk using `onlyNewReviews: true`.
 
@@ -162,6 +173,7 @@ Pair this MCP server with our free live benchmark portal, zero-dependency local 
 
 ## Example Agent Prompts
 
+- *"Monitor `@GoogleDevelopers` and `@OpenAI` on YouTube with `includeComments=true`, `commentSort='newest'`, `signalFilter='buyer_intent'`, `minUrgencyScore=45`, and `onlyNewComments=true` to rank ready-to-buy leads and competitor pain points."*
 - *"Audit newly launched Google Search, Display, and YouTube ads for `shopify.com` and `nike.com` in the US with `onlyNewAds=true`, and run a 64KB direct landing-page UTM & pixel check on the text creatives."*
 - *"Triage fresh 1-3 star reviews for `com.spotify.music` (Google Play) and `324684580` (Apple App Store), rank the top multilingual `painTags`, and flag any `appVersion` experiencing a `crash_bug` spike."*
 
@@ -177,6 +189,7 @@ Pair this MCP server with our free live benchmark portal, zero-dependency local 
 
 ## Clay / n8n / Make HTTP API Endpoints
 
+- **YouTube Channel & Comments Buyer-Intent Radar**: `POST https://api.apify.com/v2/acts/kkhome~youtube-channel-comments-monitor/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`
 - **Google Ads Transparency Monitor**: `POST https://api.apify.com/v2/acts/kkhome~google-ads-transparency-scraper/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`
 - **Google Play & Apple App Store Churn Reviews**: `POST https://api.apify.com/v2/acts/kkhome~google-play-reviews-scraper/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`
 - **Ecommerce Store Leads (68.1K+ Stores)**: `POST https://api.apify.com/v2/acts/kkhome~store-tech-leads/run-sync-get-dataset-items?token=<YOUR_APIFY_TOKEN>`

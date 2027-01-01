@@ -465,5 +465,90 @@
       "includeAppDetails": true,
       "maxReviews": 50
     }
+  },
+  {
+    "id": "youtube-channel-videos-monitor",
+    "title": "YouTube Channel New Videos Monitor (Incremental onlyNewVideos)",
+    "mcpTool": "monitor_youtube_channels_comments",
+    "actor": "kkhome/youtube-channel-comments-monitor",
+    "taskId": "W9xxF2J1ayrCVdPX2",
+    "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+    "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-channel-videos-monitor",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/W9xxF2J1ayrCVdPX2/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 1.5,
+    "recommendedPayload": {
+      "channels": ["@GoogleDevelopers", "@OpenAI"],
+      "maxVideosPerChannel": 30,
+      "includeComments": false,
+      "onlyNewVideos": true,
+      "stateKey": "channel-uploads-daily"
+    }
+  },
+  {
+    "id": "youtube-comments-newest-scraper",
+    "title": "YouTube Comments Scraper — Newest First (256MB, from $0.45/1K)",
+    "mcpTool": "monitor_youtube_channels_comments",
+    "actor": "kkhome/youtube-channel-comments-monitor",
+    "taskId": "v3ZA54eDdb7UfzigW",
+    "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+    "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-comments-newest-scraper",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/v3ZA54eDdb7UfzigW/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 0.8,
+    "recommendedPayload": {
+      "channels": ["@GoogleDevelopers"],
+      "maxVideosPerChannel": 5,
+      "includeComments": true,
+      "maxVideosWithComments": 2,
+      "maxCommentsPerVideo": 60,
+      "commentSort": "newest",
+      "signalFilter": "all"
+    }
+  },
+  {
+    "id": "youtube-buyer-intent-lead-radar",
+    "title": "YouTube Buyer-Intent Comment Lead Radar (Zero-LLM Scoring)",
+    "mcpTool": "monitor_youtube_channels_comments",
+    "actor": "kkhome/youtube-channel-comments-monitor",
+    "taskId": "RZbK8avvX4ZflSmh4",
+    "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+    "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-buyer-intent-lead-radar",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/RZbK8avvX4ZflSmh4/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 1.5,
+    "recommendedPayload": {
+      "channels": ["@GoogleDevelopers"],
+      "maxVideosPerChannel": 10,
+      "includeComments": true,
+      "maxVideosWithComments": 3,
+      "maxCommentsPerVideo": 80,
+      "commentSort": "newest",
+      "signalFilter": "buyer_intent",
+      "minUrgencyScore": 45,
+      "onlyNewComments": true,
+      "stateKey": "buyer-intent-leads"
+    }
+  },
+  {
+    "id": "youtube-competitor-pain-monitor",
+    "title": "YouTube Competitor Channel & Pain-Point Alert Monitor",
+    "mcpTool": "monitor_youtube_channels_comments",
+    "actor": "kkhome/youtube-channel-comments-monitor",
+    "taskId": "oU4oy8baCYaGz1zML",
+    "storeUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor",
+    "taskUrl": "https://apify.com/kkhome/youtube-channel-comments-monitor/youtube-competitor-pain-monitor",
+    "syncRunEndpoint": "https://api.apify.com/v2/actor-tasks/oU4oy8baCYaGz1zML/run-sync-get-dataset-items",
+    "pricingUsdPer1K": 1.5,
+    "recommendedPayload": {
+      "channels": ["@GoogleDevelopers"],
+      "maxVideosPerChannel": 10,
+      "includeComments": true,
+      "maxVideosWithComments": 3,
+      "maxCommentsPerVideo": 80,
+      "commentSort": "newest",
+      "signalFilter": "pain_point",
+      "minUrgencyScore": 35,
+      "onlyNewVideos": true,
+      "onlyNewComments": true,
+      "stateKey": "competitor-pain-radar"
+    }
   }
 ]
