@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kkhomej33-netizen/yc-startup-leads-mcp",
+  "title": "Y Combinator Startup & Founder Leads MCP",
+  "description": "Search 6,400+ Y Combinator startups with public emails, ATS boards, and tech signals via Apify.",
+  "version": "1.1.1",
+  "websiteUrl": "https://apify.com/kkhome/yc-startup-founder-leads",
+  "repository": {
+    "url": "https://github.com/kkhomej33-netizen/noctua-b2b-mcp",
+    "source": "github",
+    "id": "1460872234"
+  },
+  "icons": [
+    {
+      "src": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/LyJENgQIWfalY6uW1-actor-SytYUeJXJwC7fSUgv-5TIeT6FKQk-yc-leads.jpg",
+      "mimeType": "image/jpeg"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kkhome--yc-startup-founder-leads.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token sent as a Bearer token (console.apify.com > Settings > API & Integrations).",
+          "value": "Bearer {apify_token}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "apify_token": {
+              "description": "Your Apify API token",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
