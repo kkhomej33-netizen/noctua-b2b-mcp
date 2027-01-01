@@ -38,13 +38,17 @@ jobs:
           tar xzf "$archive" mcp-publisher
           rm -f "$archive" "$archive.sigstore.json"
 
-      - name: Validate all 4 server.json manifests offline
+      - name: Validate all 8 server.json manifests offline
         run: |
           set -euo pipefail
           for f in \
             registry/google-ads-transparency/server.json \
             registry/app-store-reviews/server.json \
             registry/youtube-channel-comments/server.json \
+            registry/ecommerce-store-leads/server.json \
+            registry/marketplace-app-reviews/server.json \
+            registry/unified-ats-jobs/server.json \
+            registry/workday-jobs/server.json \
             registry/noctua-b2b-intelligence/server.json; do
             echo "=== Validating $f ==="
             ./mcp-publisher validate --offline "$f"
@@ -53,13 +57,17 @@ jobs:
       - name: Authenticate to Official MCP Registry via GitHub OIDC
         run: ./mcp-publisher login github-oidc
 
-      - name: Publish all 4 distinct remote MCP servers
+      - name: Publish all 8 distinct remote MCP servers
         run: |
           set -euo pipefail
           for f in \
             registry/google-ads-transparency/server.json \
             registry/app-store-reviews/server.json \
             registry/youtube-channel-comments/server.json \
+            registry/ecommerce-store-leads/server.json \
+            registry/marketplace-app-reviews/server.json \
+            registry/unified-ats-jobs/server.json \
+            registry/workday-jobs/server.json \
             registry/noctua-b2b-intelligence/server.json; do
             echo "=== Publishing $f ==="
             ./mcp-publisher publish --skip-existing "$f"

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.kkhomej33-netizen/unified-ats-jobs-mcp",
+  "title": "Multi-ATS Jobs Scraper MCP (7 Boards)",
+  "description": "Search 780K+ active jobs across 4,064 employers on Workday, Greenhouse, Ashby, and Lever via Apify.",
+  "version": "0.5.1",
+  "websiteUrl": "https://apify.com/kkhome/unified-ats-jobs",
+  "repository": {
+    "url": "https://github.com/kkhomej33-netizen/noctua-b2b-mcp",
+    "source": "github",
+    "id": "1460872234"
+  },
+  "icons": [
+    {
+      "src": "https://apify-image-uploads-prod.s3.us-east-1.amazonaws.com/LyJENgQIWfalY6uW1-actor-7wRdfdC3bO1TaAiW7-pYNV0Th3XE-icon.png",
+      "mimeType": "image/png"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://kkhome--unified-ats-jobs.apify.actor/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Apify API token sent as a Bearer token (console.apify.com > Settings > API & Integrations).",
+          "value": "Bearer {apify_token}",
+          "isRequired": true,
+          "isSecret": true,
+          "variables": {
+            "apify_token": {
+              "description": "Your Apify API token",
+              "isRequired": true,
+              "isSecret": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
